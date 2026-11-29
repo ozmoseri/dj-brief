@@ -249,8 +249,12 @@ h1.pg{font-family:var(--display);font-weight:700;font-size:40px;line-height:1;ma
 const SUPA='https://vtuyhvbgcwlzwtjlnydb.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0dXlodmJnY3dsend0amxueWRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2OTQ4OTgsImV4cCI6MjExMDI3MDg5OH0.Ws0SaVhGo1mpRa5bdNCprVSDoCfEfRK9586gYpctj3w';
 
+const DEMO_TOKEN='aaff67b3c09f4b5eac4b';
+const DEMO={"data":{"no":[{"a":"","t":"מזרחית בקבלת פנים"}],"end":"01:00","city":"ראשון לציון","date":"2027-05-12","must":[{"a":"דוגמה","t":"השיר שפותח את הרחבה"},{"a":"דוגמה","t":"השיר של החברים מהצבא"},{"a":"דוגמה","t":"השיר של סבתא"}],"nice":[{"a":"דוגמה","t":"להיט מהקיץ האחרון"}],"pron":"דָּנָה וְיוֹאָב","type":"חתונה","vibe":"מתחילים רגוע בקבלת פנים, מזרחית חזקה בסבב הראשון, ובסוף האוס לחברים.","names":"דנה ויואב","notes":"זה אירוע לדוגמה. אפשר לשחק עם הטופס בחופשיות.","start":"19:00","venue":"גן אירועים לדוגמה","genres":["מזרחית","פופ ישראלי","להיטים לועזיים","האוס / טכנו"],"guests":300,"moments":{"ריקוד ראשון":"שיר לדוגמה, האמן שתבחרו","כניסת החתן לחופה":"שיר לדוגמה, האמן שתבחרו","כניסת הכלה לחופה":"שיר לדוגמה, האמן שתבחרו"},"playlist":"","timeline":[{"note":"מוזיקה רגועה, בלי מזרחית","time":"19:00","title":"קבלת פנים"},{"note":"","time":"20:15","title":"חופה"},{"note":"","time":"20:45","title":"כניסה לרחבה וריקוד ראשון"},{"note":"","time":"21:00","title":"מנה ראשונה"},{"note":"לפתוח חזק","time":"21:30","title":"סבב ריקודים ראשון"},{"note":"","time":"22:30","title":"מנה עיקרית"},{"note":"","time":"23:00","title":"סבב ריקודים שני"},{"note":"","time":"01:00","title":"סיום"}],"contact_name":"דנה (דוגמה)","contact_phone":""},"brand":{"logo":null,"slug":null,"phone":null,"accent":"#FF3D6E","reviews":0,"brand_name":"DJ לדוגמה"},"review":null,"is_demo":true,"is_locked":false,"lock_days":0,"updated_at":"2026-11-15T01:44:24.158491+00:00"};
 async function rpc(fn,args){
-  const r=await fetch(SUPA+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);let r;
+  try{r=await fetch(SUPA+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:ac.signal})}
+  catch(e){throw new Error('network')}finally{clearTimeout(tm)}
   const j=await r.json().catch(()=>null);
   if(!r.ok) throw new Error((j&&j.message)||'error');
   return j;
@@ -373,6 +377,7 @@ function touch(){
   dirty=true;setSave('saving');clearTimeout(saveTimer);saveTimer=setTimeout(flush,800);
 }
 async function flush(){
+  if(S.demo){dirty=false;return}
   if(!dirty||!S.ev) return;
   if(saving){saveTimer=setTimeout(flush,400);return}
   saving=true;dirty=false;
@@ -403,7 +408,7 @@ async function flush(){
 }
 /* pull the other side's changes while this side is idle */
 async function pull(){
-  if(!S.ev||dirty||saving||document.hidden) return;
+  if(S.demo||!S.ev||dirty||saving||document.hidden) return;
   if(S.mode==='admin'&&S.view!=='event'&&S.view!=='booth') return;
   if(S.mode!=='admin'&&S.mode!=='client') return;
   try{
@@ -450,7 +455,7 @@ async function boot(){
   if(m){
     S.mode=m[1]==='r'?'review':'client';S.token=m[2];
     try{
-      const r=await rpc('client_get',{p_token:S.token});
+      const r=S.token===DEMO_TOKEN?JSON.parse(JSON.stringify(DEMO)):await rpc('client_get',{p_token:S.token});
       S.brand=r.brand;S.locked=r.is_locked;S.lockDays=r.lock_days||0;S.demo=!!r.is_demo;S.ev={data:norm(r.data),review:r.review};setAccent(r.brand.accent);
       if(S.mode==='review'){S.rv={stars:(r.review&&r.review.stars)||0,done:false};document.title=(r.brand.brand_name||'DJ')+' | איך היה?';render();return}
       document.title=(r.brand.brand_name||'DJ')+' | פרטי האירוע';
@@ -459,7 +464,7 @@ async function boot(){
     }catch(e){
       const c=e.message!=='not found'&&JSON.parse(ls.get('ev_'+S.token)||'null');
       if(c&&S.mode==='client'){S.brand=c.brand;S.locked=c.locked;S.ev={data:norm(c.data)};S.base=clone(S.ev.data);S.rev=c.rev;S.offline=true;S.syncedAt=c.at;setAccent(c.brand.accent);render();return}
-      app.innerHTML='<div class="wrap"><div class="hero"><h1>הקישור לא נמצא</h1><p>ייתכן שהקישור הועתק חלקית. בקשו מה-DJ לשלוח אותו שוב.</p></div></div>';return}
+      app.innerHTML=e.message==='not found'?'<div class="wrap"><div class="hero"><h1>הקישור לא נמצא</h1><p>ייתכן שהקישור הועתק חלקית. בקשו מה-DJ לשלוח אותו שוב.</p></div></div>':'<div class="wrap"><div class="hero"><h1>לא הצלחנו לטעון כרגע</h1><p>הקישור תקין, אבל החיבור לשרת לא הצליח. בדקו את האינטרנט ונסו שוב בעוד רגע.</p><div class="lcta"><button class="btn accent" onclick="location.reload()">לנסות שוב</button></div></div></div>';return}
     render();return;
   }
   const h=/[#&]k=([A-Za-z0-9]{20,64})/.exec(location.hash);
@@ -641,7 +646,7 @@ function renderEditor(){
     f('names','של מי האירוע?','text',' dir="auto" placeholder="למשל: דנה ויואב"')+
     f('pron','איך מבטאים את השמות?','text',' dir="auto" placeholder="עם ניקוד או כמו שזה נשמע, כדי שנגיד נכון במיקרופון"')+
     '<div class="field"><label>סוג האירוע</label><div class="chips">'+TYPES.map(t=>'<button class="chip'+(d.type===t?' on':'')+'" data-act="type" data-v="'+esc(t)+'" aria-pressed="'+(d.type===t)+'"'+dis+'>'+t+'</button>').join('')+'</div></div>'+
-    f('date','תאריך','date')+
+    f('date','תאריך','date').replace(/<\/div>$/,(d.date?'<div class="hint">'+fmtDate(d.date)+' , '+['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'][new Date(d.date+'T12:00').getDay()]+'</div>':'')+'</div>')+
     '<div class="row">'+f('start','שעת התחלה','time')+f('end','שעת סיום','time')+'</div>'+
     f('venue','שם המקום','text',' dir="auto" placeholder="אולם, גן אירועים, בית פרטי"')+
     '<div class="row">'+f('city','עיר','text',' dir="auto"')+f('guests','כמה מוזמנים?','number',' inputmode="numeric" min="0"')+'</div>'+
@@ -898,6 +903,7 @@ app.addEventListener('click',e=>{const m=e.target.closest('.menu nav a,.menu nav
 const grow=t=>{t.style.height='auto';t.style.height=Math.max(50,t.scrollHeight+3)+'px'};
 new MutationObserver(()=>document.querySelectorAll('.tl textarea.ti').forEach(grow)).observe(app,{childList:true});
 app.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.tl textarea.ti'))grow(e.target)});
+app.addEventListener('change',e=>{if(e.target&&e.target.id==='f_date')render()});
 addEventListener('hashchange',()=>{if(S.mode==='landing')tabs('home')});
 app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b) return;
@@ -934,6 +940,7 @@ app.addEventListener('click',async e=>{
     case 'sendreview':{
       if(!S.rv.stars){toast('בחרו כמה כוכבים קודם');break}
       b.disabled=true;
+      if(S.demo){S.rv.done=true;render();break}
       try{await rpc('client_review',{p_token:S.token,p_stars:S.rv.stars,p_text:$('#r_text').value.trim(),p_name:$('#r_name').value.trim()});S.rv.done=true;render()}catch(_){b.disabled=false;toast('השליחה נכשלה. בדקו את החיבור ונסו שוב')}
       break}
     case 'story':storyImage();break;
