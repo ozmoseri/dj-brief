@@ -239,6 +239,13 @@ h1.pg{font-family:var(--display);font-weight:700;font-size:40px;line-height:1;ma
 .recap{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 18px;margin:0 0 14px}.recap .rh{display:flex;justify-content:space-between;align-items:center;gap:10px}.recap h3{margin:0}.recap h4{margin:12px 0 4px;font-size:16px}
 .recap dl{margin:8px 0 0}.recap dl div{display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.recap dt{flex:0 0 96px;color:var(--muted)}.recap dd{margin:0;font-weight:500}
 .recap ul{margin:4px 0 0;padding:0;list-style:none}.recap li{padding:5px 0;border-top:1px solid var(--line)}.recap small{color:var(--muted)}.recap .none{color:var(--muted);margin:4px 0 0}.recap p{margin:6px 0 0}
+.ctext{white-space:pre-wrap;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;margin:0 0 20px;line-height:1.7;font-size:17px}
+.sigbox{position:relative;background:#fff;border:2px dashed var(--line);border-radius:16px;height:190px;margin:0 0 8px;touch-action:none}
+.sigbox canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:14px;cursor:crosshair}
+.sighint{position:absolute;inset:auto 0 14px 0;text-align:center;color:var(--muted);font-size:15px;pointer-events:none}.sigbox.has .sighint{display:none}
+.sigimg{display:block;max-width:300px;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;margin:12px 0 0}
+.banner.okb{display:flex;flex-direction:column;gap:2px;background:#E6F6EF;color:var(--ink);border:1.5px solid var(--ok);margin:0 0 16px}.banner.okb strong,.okt{color:#0B6B4A}
+@media print{#print .recap{border:1px solid #999;border-radius:8px;padding:10px 14px;margin:10px 0}#print .recap dl div{display:flex;gap:12px;padding:3px 0}#print .recap dt{flex:0 0 110px;color:#444}#print .recap dd{margin:0}#print .ctext{white-space:pre-wrap;border:0;padding:0;font-size:12pt;line-height:1.6;margin:14px 0}#print .psig{margin-top:18px;border-top:2px solid #000;padding-top:10px}#print .psig img{max-width:260px;border:1px solid #999}#print .psig p{margin:4px 0}}
 </style>
 </head>
 <body>
@@ -438,6 +445,18 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register(BASE+'sw.js').
 /* ---------- boot ---------- */
 async function boot(){
   S.sample=/[?&]demo(?:&|=|$)/.test(location.search);
+  const cm=/[?&]c=([A-Za-z0-9]{16,64})(?:&|$)/.exec(location.search);
+  if(cm){
+    S.mode='contract';S.token=cm[1];
+    try{
+      if(S.token===DEMO_TOKEN){const dd=DEMO.data;S.ct={brand:DEMO.brand,is_demo:true,event:{names:dd.names,date:dd.date,type:dd.type,venue:dd.venue,start:dd.start},contract:{price:'4500',deposit:'1000',sent_at:new Date().toISOString(),text:fillContract(DEF_CONTRACT,dd,DEMO.brand.brand_name,'4500','1000')}}}
+      else S.ct=await rpc('contract_get',{p_token:S.token});
+      S.brand=S.ct.brand;setAccent(S.brand.accent);document.title=(S.brand.brand_name||'DJ')+' | הסכם הזמנה';render();
+    }catch(e){
+      app.innerHTML=e.message==='not found'?'<div class="wrap"><div class="hero"><h1>ההסכם לא נמצא</h1><p>ייתכן שהקישור הועתק חלקית, או שה-DJ ביטל את ההסכם. בקשו ממנו לשלוח שוב.</p></div></div>':'<div class="wrap"><div class="hero"><h1>לא הצלחנו לטעון כרגע</h1><p>בדקו את האינטרנט ונסו שוב בעוד רגע.</p><div class="lcta"><button class="btn accent" onclick="location.reload()">לנסות שוב</button></div></div></div>';
+    }
+    return;
+  }
   const m=/^\/(e|r)\/([A-Za-z0-9]{16,64})\/?$/.exec(location.pathname)||/[?&](e|r)=([A-Za-z0-9]{16,64})(?:&|$)/.exec(location.search);
   if(/[?&]x(?:&|=|$)/.test(location.search)&&!m){
     S.mode='discover';S.sample=/[?&]demo(?:&|=|$)/.test(location.search);document.title='DJs וביקורות | סגרנו אירוע';
@@ -492,6 +511,7 @@ async function loadAdmin(){
 function render(){
   clearInterval(boothTimer);
   if(S.mode==='landing'){renderLanding();return tabs('home')}
+  if(S.mode==='contract') return renderContract();
   if(S.mode==='review') return renderReview();
   if(S.mode==='profile'){renderProfile();return tabs('djs')}
   if(S.mode==='discover'){renderDiscover();return tabs('djs')}
@@ -603,6 +623,10 @@ function renderSettings(){
   '<div class="field"><label for="p_ig">אינסטגרם</label><input type="text" id="p_ig" dir="ltr" maxlength="60" value="'+esc(d.instagram||'')+'"><div class="hint">שם המשתמש, בלי @.</div></div>'+
   '<label class="sw"><input type="checkbox" id="p_listed"'+(d.listed?' checked':'')+'><span>להופיע בעמוד ה-DJs הציבורי של סגרנו אירוע</span></label>'+
   '<div class="actions"><button class="btn accent" data-act="savepublic">שמירת הדף האישי</button>'+(d.slug?'<a class="btn ghost" target="_blank" rel="noopener" href="'+profLink(d.slug)+'">צפייה בדף</a>':'')+'</div>'+
+  ('contract_template' in d?'<h2>נוסח החוזה</h2><p class="sub">עורכים פעם אחת, ומשתמשים בכל אירוע. השדות בסוגריים מתמלאים לבד מפרטי האירוע.</p>'+
+  '<div class="field"><label for="ct_tpl">הנוסח</label><textarea id="ct_tpl" dir="auto" rows="14" maxlength="12000" style="min-height:340px">'+esc(d.contract_template||DEF_CONTRACT)+'</textarea><div class="hint">שדות אוטומטיים: '+CT_FIELDS.map(f=>'{'+f+'}').join(' , ')+'</div></div>'+
+  '<div class="actions"><button class="btn accent" data-act="savetpl">שמירת הנוסח</button><button class="btn quiet" data-act="resettpl">שחזור ברירת מחדל</button></div>'+
+  '<p class="hint">הנוסח הוא דוגמה כללית ולא ייעוץ משפטי. כדאי שעורך דין יעבור עליו לפני שימוש.</p>':'')+
   '<h3>קישור הניהול שלך</h3><p class="sub">הקישור הזה הוא המפתח לכל האירועים. אל תשתפו אותו עם לקוחות. כדאי לשמור אותו במועדפים או להוסיף למסך הבית.</p><div class="actions"><button class="btn ghost" data-act="copyadmin">העתקת קישור הניהול</button><button class="btn danger" data-act="rotate">החלפת הקישור</button></div><p class="sub">אם הקישור הגיע למישהו אחר, החלפה מבטלת אותו ויוצרת חדש.</p><p class="sub"><button class="btn quiet" data-act="howon">להציג שוב את "איך זה עובד"</button></p></div>';
 }
 
@@ -699,7 +723,8 @@ function renderEditor(){
     '<label class="sw"><input type="checkbox" data-ev="locked"'+(e.locked?' checked':'')+'> נעילת הטופס לעריכה של הלקוח</label>'+
     '<div class="field"><label for="f_lock">נעילה אוטומטית לפני האירוע</label><select id="f_lock" data-ev="lock_days">'+[[0,'בלי נעילה אוטומטית'],[1,'יום לפני'],[2,'יומיים לפני'],[3,'3 ימים לפני'],[7,'שבוע לפני']].map(o=>'<option value="'+o[0]+'"'+(+e.lock_days===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'+
     '<div class="field"><label for="f_djn">הערות פרטיות</label><textarea id="f_djn" data-ev="dj_notes" dir="auto" placeholder="ציוד, תשלום, אנשי קשר במקום. הלקוח לא רואה את זה.">'+esc(e.dj_notes||'')+'</textarea></div>'+
-    '<div class="actions"><button class="btn ghost" data-act="remind">תזכורת בוואטסאפ ללקוח</button><button class="btn ghost" data-act="booked">סטורי "נסגר תאריך"</button></div><p class="sub">הסטורי מציג רק את התאריך וסוג האירוע, בלי שם הלקוח.</p>'+
+    contractBox(e)+
+    '<h3>תזכורות וסטורי</h3><div class="actions"><button class="btn ghost" data-act="remind">תזכורת בוואטסאפ ללקוח</button><button class="btn ghost" data-act="booked">סטורי "נסגר תאריך"</button></div><p class="sub">הסטורי מציג רק את התאריך וסוג האירוע, בלי שם הלקוח.</p>'+
     '<h3>דירוג ותגובה</h3>'+(e.review?'<div class="revbox"><div class="s">'+'★'.repeat(e.review.stars)+'</div><p dir="auto">'+esc(e.review.text||'')+'</p><small dir="auto">'+esc(e.review.name||'')+'</small></div><div class="actions"><button class="btn accent" data-act="story">תמונה לסטורי</button><button class="btn ghost" data-act="copyreview">העתקת התגובה</button></div>':'<p class="sub">אחרי האירוע שלחו ללקוח בקשה לדרג. התגובה תופיע כאן, מוכנה לשיתוף בסטורי.</p>')+
     (e.review?'<label class="sw"><input type="checkbox" data-act="revpub"'+(e.review_public?' checked':'')+'><span>להציג בדף הביקורות הציבורי</span></label>':'')+
     '<div class="actions"><button class="btn ghost" data-act="askreview">בקשת דירוג בוואטסאפ</button><button class="btn quiet" data-act="copyreviewlink">העתקת קישור לדירוג</button></div>'+
@@ -817,6 +842,72 @@ async function storyImage(){
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(_){ }}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='review-story.png';a.click();
   },'image/png');
+}
+
+
+/* ---------- contract ---------- */
+const DEF_CONTRACT='הסכם הזמנת שירותי DJ\n\nבין: {שם העסק} (להלן: "נותן השירות")\nלבין: {שם הלקוח} (להלן: "המזמין")\n\n1. האירוע: {סוג האירוע}, בתאריך {תאריך}, בשעה {שעת התחלה}, במקום: {מקום}.\n\n2. השירות: נותן השירות יספק שירותי תקליטנות והגברה באירוע, בהתאם לפרטים שהמזמין ימלא בטופס האירוע.\n\n3. התמורה: {מחיר}. מקדמה: {מקדמה}, תשולם עם החתימה על הסכם זה. היתרה תשולם עד יום האירוע.\n\n4. ביטול: ביטול על ידי המזמין עד 30 יום לפני האירוע יזכה בהחזר המקדמה. לאחר מכן המקדמה לא תוחזר.\n\n5. שינוי במועד או במקום האירוע ייעשה בתיאום מראש ובהסכמת שני הצדדים.\n\n6. נותן השירות יגיע למקום מבעוד מועד להקמת הציוד. המזמין ידאג לנקודת חשמל ולגישה למקום.\n\n7. חתימת המזמין מטה מהווה אישור לכל האמור בהסכם זה.';
+const CT_FIELDS=['שם הלקוח','תאריך','מקום','סוג האירוע','שעת התחלה','מחיר','מקדמה','שם העסק'];
+const money=v=>{v=String(v==null?'':v).trim();if(!v)return '';const n=v.replace(/[,\s₪]/g,'');return /^\d+(\.\d+)?$/.test(n)?Number(n).toLocaleString('en-US')+' ₪':v};
+function fillContract(tpl,d,brand,price,dep){
+  const v={'שם הלקוח':d.names,'תאריך':fmtDate(d.date),'מקום':[d.venue,d.city].filter(Boolean).join(', '),'סוג האירוע':d.type&&d.type!=='אחר'?d.type:'אירוע','שעת התחלה':d.start,'מחיר':money(price),'מקדמה':money(dep),'שם העסק':brand};
+  return String(tpl||DEF_CONTRACT).replace(/\{([^{}]+)\}/g,(m,k)=>{k=k.trim();return k in v?(v[k]||'לפי הסיכום בין הצדדים'):m});
+}
+function fmtDT(iso){
+  const d=new Date(iso);if(isNaN(d))return '';
+  try{const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>p[x.type]=x.value);return p.day+'.'+p.month+'.'+p.year+', '+p.hour+':'+p.minute}catch(_){return d.toLocaleString()}
+}
+const contractLink=t=>location.origin+BASE+'?c='+t;
+const DAYS=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'];
+function contractBody(){
+  const c=S.ct,e=c.event,k=c.contract,row=(a,b)=>b?'<div><dt>'+a+'</dt><dd dir="auto">'+esc(b)+'</dd></div>':'';
+  return '<div class="recap"><h3>פרטי ההזמנה</h3><dl>'+row('לקוח',e.names)+row('סוג האירוע',e.type)+row('תאריך',e.date?fmtDate(e.date)+' , '+DAYS[new Date(e.date+'T12:00').getDay()]:'')+row('שעת התחלה',e.start)+row('מקום',e.venue)+row('מחיר',money(k.price))+row('מקדמה',money(k.deposit))+'</dl></div>'+
+  '<div class="ctext" dir="auto">'+esc(k.text)+'</div>';
+}
+function renderContract(){
+  const c=S.ct,k=c.contract,sg=k.signed,b=S.brand;
+  let h='<div class="wrap"><div class="hero">'+brandHTML(b)+'<h1>הסכם הזמנה</h1>'+(sg?'':'<p>קראו את ההסכם, מלאו שם מלא וחתמו. אחרי החתימה ההסכם ננעל ואי אפשר לשנות אותו.</p>')+'</div>'+
+  (c.is_demo?'<div class="banner soft">זה הסכם לדוגמה. החתימה לא נשמרת ואין לה שום תוקף.</div>':'')+
+  (sg?'<div class="banner okb"><strong>ההסכם נחתם ✓</strong><span>'+esc(sg.name)+' , <span class="ltr">'+fmtDT(sg.at)+'</span></span></div>':'')+
+  contractBody();
+  if(sg){
+    h+='<div class="recap"><h3>חתימה</h3><dl><div><dt>שם מלא</dt><dd dir="auto">'+esc(sg.name)+'</dd></div><div><dt>מועד החתימה</dt><dd class="ltr">'+fmtDT(sg.at)+'</dd></div></dl><img class="sigimg" alt="חתימת הלקוח" src="'+esc(sg.sig)+'"></div>'+
+    '<p class="sub">ההסכם נעול. לשינוי, פנו ל-DJ.</p><div class="actions"><button class="btn accent" data-act="ctprint">הדפסה או שמירה כ-PDF</button></div></div>';
+    app.innerHTML=h;return;
+  }
+  h+='<h2>חתימה</h2><div class="field"><label for="ct_name">שם מלא</label><input type="text" id="ct_name" dir="auto" autocomplete="name" maxlength="80"></div>'+
+  '<div class="field"><label id="siglbl">חתימה</label><div class="sigbox"><canvas id="sig" aria-labelledby="siglbl" role="img"></canvas><span class="sighint">חותמים כאן, עם האצבע או העכבר</span></div><button class="btn quiet" data-act="sigclear">ניקוי החתימה</button></div>'+
+  '<label class="sw"><input type="checkbox" id="ct_ok"><span>קראתי את ההסכם ואני מאשר/ת את תנאיו</span></label>'+
+  '<div class="actions"><button class="btn accent" data-act="ctsign">אישור וחתימה</button></div></div>';
+  app.innerHTML=h;initSig();
+}
+function renderContractKeep(){const n=$('#ct_name').value,o=$('#ct_ok').checked;renderContract();$('#ct_name').value=n;$('#ct_ok').checked=o}
+function initSig(){
+  const cv=$('#sig');if(!cv)return;const dpr=Math.min(window.devicePixelRatio||1,3),w=cv.clientWidth,hh=cv.clientHeight;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(hh*dpr);const x=cv.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#17132B';
+  S.sigInk=0;let on=false,lx=0,ly=0;const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{e.preventDefault();on=true;[lx,ly]=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){ }x.beginPath();x.arc(lx,ly,1.3,0,7);x.fillStyle='#17132B';x.fill();S.sigInk+=1;cv.parentElement.classList.add('has')};
+  cv.onpointermove=e=>{if(!on)return;e.preventDefault();const [px,py]=pos(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();S.sigInk+=Math.hypot(px-lx,py-ly);lx=px;ly=py};
+  cv.onpointerup=cv.onpointercancel=cv.onpointerleave=()=>{on=false};
+}
+function sigData(){
+  const cv=$('#sig'),o=document.createElement('canvas'),W=600,H=Math.round(600*cv.height/cv.width);o.width=W;o.height=H;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(cv,0,0,W,H);return o.toDataURL('image/png');
+}
+function printContract(){
+  const c=S.ct,sg=c.contract.signed;
+  $('#print').innerHTML='<div class="ph"><strong style="font-size:18pt">'+esc(S.brand.brand_name||'')+'</strong><span>הסכם הזמנה</span></div>'+contractBody()+(sg?'<div class="psig"><p>שם מלא: <bdi>'+esc(sg.name)+'</bdi></p><p>מועד החתימה: <bdi dir="ltr">'+fmtDT(sg.at)+'</bdi></p><img alt="" src="'+esc(sg.sig)+'"><p>נחתם באופן דיגיטלי באמצעות סגרנו אירוע.</p></div>':'');
+  window.print();
+}
+function contractBox(e){
+  if(!('contract_template' in S.dj)) return '';
+  const k=e.contract,d=e.data;
+  let h='<h3>חוזה</h3>';
+  if(k&&k.signed) return h+'<div class="revbox"><strong class="okt">חתום ✓</strong><p dir="auto">'+esc(k.signed.name)+' , <span class="ltr">'+fmtDT(k.signed.at)+'</span></p><div class="actions"><a class="btn ghost" target="_blank" rel="noopener" href="'+contractLink(e.token)+'">צפייה והדפסת החוזה החתום</a></div></div>';
+  if(k) return h+'<div class="revbox"><strong>ממתין לחתימה</strong><p>נשלח ב-<span class="ltr">'+fmtDT(k.sent_at)+'</span>'+(k.price?' , מחיר '+esc(money(k.price)):'')+'</p><div class="actions"><button class="btn accent" data-act="ctwa">שליחה בוואטסאפ</button><button class="btn ghost" data-act="ctcopy">העתקת קישור לחוזה</button><button class="btn quiet" data-act="ctcancel">ביטול החוזה ועריכה מחדש</button></div></div>';
+  return h+'<p class="sub">הנוסח נלקח מההגדרות, ופרטי האירוע נכנסים אליו לבד. אחרי שהלקוח חותם אי אפשר לשנות.</p>'+
+  '<div class="row"><div class="field"><label for="ct_price">מחיר</label><input type="text" inputmode="numeric" id="ct_price" dir="ltr" placeholder="4500" maxlength="40"></div><div class="field"><label for="ct_dep">מקדמה</label><input type="text" inputmode="numeric" id="ct_dep" dir="ltr" placeholder="1000" maxlength="40"></div></div>'+
+  (d.names&&d.date?'':'<p class="hint">כדאי למלא קודם שם לקוח ותאריך, כדי שייכנסו לחוזה.</p>')+
+  '<div class="actions"><button class="btn accent" data-act="ctsend">שלח חוזה לחתימה</button></div>';
 }
 
 /* ---------- booth ---------- */
@@ -957,6 +1048,43 @@ app.addEventListener('click',async e=>{
     case 'settings':S.view='settings';render();break;
     case 'copylink':await copy(clientLink(ev.token));toast('הקישור הועתק');break;
     case 'playdemo':{const v=$('.lvid');b.remove();v.play().catch(()=>{});break}
+    case 'sigclear':renderContractKeep();break;
+    case 'ctprint':printContract();break;
+    case 'ctsign':{
+      const nm=$('#ct_name').value.trim();
+      if(nm.length<2){toast('חסר שם מלא');$('#ct_name').focus();break}
+      if(!(S.sigInk>40)){toast('חסרה חתימה. חתמו בתוך המסגרת');break}
+      if(!$('#ct_ok').checked){toast('צריך לסמן שקראתם ואתם מאשרים');break}
+      const sig=sigData();b.disabled=true;
+      try{
+        if(S.ct.is_demo) S.ct.contract.signed={name:nm,sig:sig,at:new Date().toISOString(),agreed:true};
+        else{const r=await rpc('contract_sign',{p_token:S.token,p_name:nm,p_sig:sig});S.ct.contract.signed=r.signed}
+        render();scrollTo(0,0);
+      }catch(err){
+        b.disabled=false;
+        if(err.message==='signed'){toast('ההסכם כבר נחתם');try{S.ct=await rpc('contract_get',{p_token:S.token});render()}catch(_){ }}
+        else toast('החתימה לא נשמרה. בדקו את החיבור ונסו שוב');
+      }
+      break}
+    case 'ctsend':{
+      const pr=$('#ct_price').value.trim(),dp=$('#ct_dep').value.trim(),txt=fillContract(S.dj.contract_template,d,S.dj.brand_name||'',pr,dp);b.disabled=true;
+      try{await flush();const r=await rpc('dj_contract_send',{p_key:S.key,p_id:ev.id,p_text:txt,p_price:pr,p_deposit:dp});ev.contract=r.contract;render();await copy(contractLink(ev.token));toast('החוזה מוכן והקישור הועתק')}
+      catch(err){b.disabled=false;toast(err.message==='signed'?'החוזה כבר נחתם':'השליחה נכשלה. נסו שוב')}
+      break}
+    case 'ctcopy':await copy(contractLink(ev.token));toast('הקישור לחוזה הועתק');break;
+    case 'ctwa':{
+      const nm=d.names?' '+d.names:'',br=S.dj.brand_name||'ה-DJ';
+      window.open('https://wa.me/'+waPhone(d.contact_phone)+'?text='+encodeURIComponent('היי'+nm+', כאן '+br+'. מצורף הסכם ההזמנה לאירוע'+(d.date?' בתאריך '+fmtDate(d.date):'')+'. אפשר לקרוא ולחתום ישר מהטלפון:\n'+contractLink(ev.token)),'_blank','noopener');break}
+    case 'ctcancel':
+      try{await rpc('dj_contract_cancel',{p_key:S.key,p_id:ev.id});ev.contract=null;render();toast('החוזה בוטל. אפשר לשלוח חדש')}
+      catch(err){toast(err.message==='signed'?'החוזה כבר נחתם ואי אפשר לבטל':'הפעולה נכשלה. נסו שוב')}
+      break;
+    case 'savetpl':{
+      const t=$('#ct_tpl').value;b.disabled=true;
+      try{await rpc('dj_contract_template_set',{p_key:S.key,p_text:t.trim()===DEF_CONTRACT.trim()?'':t});S.dj.contract_template=t.trim()===DEF_CONTRACT.trim()?null:t;b.disabled=false;toast('נוסח החוזה נשמר')}
+      catch(_){b.disabled=false;toast('השמירה נכשלה. נסו שוב')}
+      break}
+    case 'resettpl':$('#ct_tpl').value=DEF_CONTRACT;toast('הנוסח חזר לברירת המחדל. לחצו "שמירת הנוסח"');break;
     case 'welcome':S.welcomed=true;ls.set('wl_'+S.token,'1');render();scrollTo(0,0);break;
     case 'howon':ls.del('howto_off');S.view='list';render();scrollTo(0,0);break;
     case 'howoff':ls.set('howto_off','1');render();break;
