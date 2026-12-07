@@ -246,6 +246,7 @@ h1.pg{font-family:var(--display);font-weight:700;font-size:40px;line-height:1;ma
 .sigimg{display:block;max-width:300px;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;margin:12px 0 0}
 .banner.okb{display:flex;flex-direction:column;gap:2px;background:#E6F6EF;color:var(--ink);border:1.5px solid var(--ok);margin:0 0 16px}.banner.okb strong,.okt{color:#0B6B4A}
 @media print{#print .recap{border:1px solid #999;border-radius:8px;padding:10px 14px;margin:10px 0}#print .recap dl div{display:flex;gap:12px;padding:3px 0}#print .recap dt{flex:0 0 110px;color:#444}#print .recap dd{margin:0}#print .ctext{white-space:pre-wrap;border:0;padding:0;font-size:12pt;line-height:1.6;margin:14px 0}#print .psig{margin-top:18px;border-top:2px solid #000;padding-top:10px}#print .psig img{max-width:260px;border:1px solid #999}#print .psig p{margin:4px 0}}
+.evrow .ctm{font-weight:600}
 </style>
 </head>
 <body>
@@ -589,7 +590,7 @@ function renderList(){
   const row=e=>{
     const d=e.data,st=status(e),dt=/^\d{4}-(\d{2})-(\d{2})$/.exec(d.date||'');
     return '<button class="evrow" data-act="open" data-id="'+e.id+'"><span class="d">'+(dt?'<span class="ltr">'+dt[2]+'.'+dt[1]+'</span>':'?')+'<small>'+esc(d.start||'')+'</small></span>'+
-    '<span><span class="n" dir="auto">'+esc(d.names||'אירוע ללא שם')+'</span><span class="m">'+esc([d.type,d.venue].filter(Boolean).join(', '))+'</span></span>'+
+    '<span><span class="n" dir="auto">'+esc(d.names||'אירוע ללא שם')+'</span><span class="m">'+esc([d.type,d.venue].filter(Boolean).join(', '))+'</span>'+(e.contract?'<span class="m ctm'+(e.contract.signed?' okt':'')+'">'+(e.contract.signed?'חוזה חתום ✓':'חוזה ממתין לחתימה')+'</span>':'')+'</span>'+
     '<span class="st '+st[0]+'">'+st[1]+'</span></button>';
   };
   app.innerHTML='<div class="wrap wide"><div class="top">'+brandHTML(S.dj)+'</div>'+
@@ -902,7 +903,11 @@ function contractBox(e){
   if(!('contract_template' in S.dj)) return '';
   const k=e.contract,d=e.data;
   let h='<h3>חוזה</h3>';
-  if(k&&k.signed) return h+'<div class="revbox"><strong class="okt">חתום ✓</strong><p dir="auto">'+esc(k.signed.name)+' , <span class="ltr">'+fmtDT(k.signed.at)+'</span></p><div class="actions"><a class="btn ghost" target="_blank" rel="noopener" href="'+contractLink(e.contract_token)+'">צפייה והדפסת החוזה החתום</a></div></div>';
+  if(k&&k.signed){
+    const open=S.ctView&&S.ctView.id===e.id;
+    return h+'<div class="revbox"><strong class="okt">חתום ✓</strong><p dir="auto">'+esc(k.signed.name)+' , <span class="ltr">'+fmtDT(k.signed.at)+'</span></p><div class="actions"><button class="btn accent" data-act="ctview">'+(open?'סגירת החוזה':'הצגת החוזה החתום')+'</button>'+(open?'<button class="btn ghost" data-act="ctprint">הדפסה או שמירה כ-PDF</button>':'')+'</div></div>'+
+    (open?contractBody()+'<div class="recap"><h3>חתימת הלקוח</h3><dl><div><dt>שם מלא</dt><dd dir="auto">'+esc(S.ct.contract.signed.name)+'</dd></div><div><dt>מועד החתימה</dt><dd class="ltr">'+fmtDT(S.ct.contract.signed.at)+'</dd></div></dl><img class="sigimg" alt="חתימת הלקוח" src="'+esc(S.ct.contract.signed.sig)+'"></div>':'');
+  }
   if(k) return h+'<div class="revbox"><strong>ממתין לחתימה</strong><p>נשלח ב-<span class="ltr">'+fmtDT(k.sent_at)+'</span>'+(k.price?' , מחיר '+esc(money(k.price)):'')+'</p><div class="actions"><button class="btn accent" data-act="ctwa">שליחה בוואטסאפ</button><button class="btn ghost" data-act="ctcopy">העתקת קישור לחוזה</button><button class="btn quiet" data-act="ctcancel">ביטול החוזה ועריכה מחדש</button></div></div>';
   return h+'<p class="sub">הנוסח נלקח מההגדרות, ופרטי האירוע נכנסים אליו לבד. אחרי שהלקוח חותם אי אפשר לשנות.</p>'+
   '<div class="row"><div class="field"><label for="ct_price">מחיר</label><input type="text" inputmode="numeric" id="ct_price" dir="ltr" placeholder="4500" maxlength="40"></div><div class="field"><label for="ct_dep">מקדמה</label><input type="text" inputmode="numeric" id="ct_dep" dir="ltr" placeholder="1000" maxlength="40"></div></div>'+
@@ -1071,6 +1076,12 @@ app.addEventListener('click',async e=>{
       try{await flush();const r=await rpc('dj_contract_send',{p_key:S.key,p_id:ev.id,p_text:txt,p_price:pr,p_deposit:dp});ev.contract=r.contract;ev.contract_token=r.contract_token;render();await copy(contractLink(ev.contract_token));toast('החוזה מוכן והקישור הועתק')}
       catch(err){b.disabled=false;toast(err.message==='signed'?'החוזה כבר נחתם':'השליחה נכשלה. נסו שוב')}
       break}
+    case 'ctview':
+      if(S.ctView&&S.ctView.id===ev.id){S.ctView=null;render();break}
+      b.disabled=true;
+      try{S.ct=await rpc('contract_get',{p_token:ev.contract_token});S.brand=S.ct.brand;S.ctView={id:ev.id};render()}
+      catch(_){b.disabled=false;toast('לא הצלחנו לטעון את החוזה. נסו שוב')}
+      break;
     case 'ctcopy':await copy(contractLink(ev.contract_token));toast('הקישור לחוזה הועתק');break;
     case 'ctwa':{
       const nm=d.names?' '+d.names:'',br=S.dj.brand_name||'ה-DJ';
