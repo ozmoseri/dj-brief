@@ -1000,6 +1000,20 @@ const grow=t=>{t.style.height='auto';t.style.height=Math.max(50,t.scrollHeight+3
 new MutationObserver(()=>document.querySelectorAll('.tl textarea.ti').forEach(grow)).observe(app,{childList:true});
 app.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.tl textarea.ti'))grow(e.target)});
 app.addEventListener('change',e=>{if(e.target&&e.target.id==='f_date')render()});
+const APP_VER=24;
+async function checkVer(){
+  try{
+    const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
+    if(!m||+m[1]<=APP_VER) return;
+    const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if(sessionStorage.getItem('ver_reload')===m[1]||typing||dirty||saving||S.view==='booth'||(S.mode==='contract'&&S.sigInk>0)) return;
+    sessionStorage.setItem('ver_reload',m[1]);
+    try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs) await r.update().catch(()=>{})}catch(_){ }
+    location.reload();
+  }catch(_){ }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
+setInterval(checkVer,180000);setTimeout(checkVer,20000);
 addEventListener('hashchange',()=>{if(S.mode==='landing')tabs('home')});
 app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b) return;

@@ -62,3 +62,9 @@ Competitors in Israel: Setly (setly.pro) and Plya (plya.io), both with a free ti
 - After editing index.html always run the node syntax check before pushing, and bump the cache name in sw.js.
 - Contact: sagarnu.irua@gmail.com, Instagram @sagarnu.irua. Domain not bought yet (sagarnu-irua.co.il is free).
 - Open: Google login, self-signup, payments, notification on new join requests (needs an email provider), profile photos, per-URL link previews.
+
+## Update 2026-12-07
+
+- Digital contracts: `djs.contract_template`, `events.contract` (jsonb: text, price, deposit, sent_at, signed{name,sig,at}), `events.contract_token` (separate signing link `?c=<contract_token>`). RPCs: `dj_contract_template_set`, `dj_contract_send`, `dj_contract_cancel`, `contract_get`, `contract_sign`. Signed contracts are immutable (enforced in SQL). The demo token works at `?c=` with built-in data and never saves.
+- Release rule: on every deploy bump BOTH `APP_VER` in index.html and the cache name `djb-v<N>` in sw.js to the same number. Open tabs compare the two and reload themselves when a newer version is live.
+- A GitHub Actions workflow (`keepalive.yml`) pings `rpc/directory` daily so the free Supabase project is not paused.
