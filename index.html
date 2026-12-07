@@ -909,10 +909,12 @@ function contractBox(e){
     (open?contractBody()+'<div class="recap"><h3>חתימת הלקוח</h3><dl><div><dt>שם מלא</dt><dd dir="auto">'+esc(S.ct.contract.signed.name)+'</dd></div><div><dt>מועד החתימה</dt><dd class="ltr">'+fmtDT(S.ct.contract.signed.at)+'</dd></div></dl><img class="sigimg" alt="חתימת הלקוח" src="'+esc(S.ct.contract.signed.sig)+'"></div>':'');
   }
   if(k) return h+'<div class="revbox"><strong>ממתין לחתימה</strong><p>נשלח ב-<span class="ltr">'+fmtDT(k.sent_at)+'</span>'+(k.price?' , מחיר '+esc(money(k.price)):'')+'</p><div class="actions"><button class="btn accent" data-act="ctwa">שליחה בוואטסאפ</button><button class="btn ghost" data-act="ctcopy">העתקת קישור לחוזה</button><button class="btn quiet" data-act="ctcancel">ביטול החוזה ועריכה מחדש</button></div></div>';
-  return h+'<p class="sub">הנוסח נלקח מההגדרות, ופרטי האירוע נכנסים אליו לבד. אחרי שהלקוח חותם אי אפשר לשנות.</p>'+
-  '<div class="row"><div class="field"><label for="ct_price">מחיר</label><input type="text" inputmode="numeric" id="ct_price" dir="ltr" placeholder="4500" maxlength="40"></div><div class="field"><label for="ct_dep">מקדמה</label><input type="text" inputmode="numeric" id="ct_dep" dir="ltr" placeholder="1000" maxlength="40"></div></div>'+
+  const dr=S.ctDraft&&S.ctDraft.id===e.id?S.ctDraft:null;
+  return h+'<p class="sub">הנוסח נלקח מ"נוסח החוזה" בהגדרות, ופרטי האירוע נכנסים אליו לבד. אחרי שהלקוח חותם אי אפשר לשנות.</p>'+
+  '<div class="row"><div class="field"><label for="ct_price">מחיר</label><input type="text" inputmode="numeric" id="ct_price" dir="ltr" placeholder="4500" maxlength="40" value="'+esc(dr?dr.price:'')+'"></div><div class="field"><label for="ct_dep">מקדמה</label><input type="text" inputmode="numeric" id="ct_dep" dir="ltr" placeholder="1000" maxlength="40" value="'+esc(dr?dr.dep:'')+'"></div></div>'+
   (d.names&&d.date?'':'<p class="hint">כדאי למלא קודם שם לקוח ותאריך, כדי שייכנסו לחוזה.</p>')+
-  '<div class="actions"><button class="btn accent" data-act="ctsend">שלח חוזה לחתימה</button></div>';
+  (dr?'<div class="field"><label for="ct_text">כך החוזה יישלח. אפשר לערוך כאן, רק לאירוע הזה</label><textarea id="ct_text" dir="auto" rows="16" maxlength="12000" style="min-height:380px">'+esc(dr.text)+'</textarea><div class="hint">שינוי במחיר או במקדמה למעלה? לחצו שוב "תצוגה מקדימה" כדי לעדכן את הנוסח.</div></div>':'')+
+  '<div class="actions">'+(dr?'<button class="btn accent" data-act="ctsend">שלח חוזה לחתימה</button><button class="btn ghost" data-act="ctpreview">עדכון התצוגה</button><button class="btn quiet" data-act="settings">עריכת הנוסח הקבוע</button>':'<button class="btn accent" data-act="ctpreview">תצוגה מקדימה לפני שליחה</button><button class="btn quiet" data-act="settings">עריכת הנוסח הקבוע</button>')+'</div>';
 }
 
 /* ---------- booth ---------- */
@@ -1000,7 +1002,7 @@ const grow=t=>{t.style.height='auto';t.style.height=Math.max(50,t.scrollHeight+3
 new MutationObserver(()=>document.querySelectorAll('.tl textarea.ti').forEach(grow)).observe(app,{childList:true});
 app.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.tl textarea.ti'))grow(e.target)});
 app.addEventListener('change',e=>{if(e.target&&e.target.id==='f_date')render()});
-const APP_VER=24;
+const APP_VER=25;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
@@ -1086,8 +1088,8 @@ app.addEventListener('click',async e=>{
       }
       break}
     case 'ctsend':{
-      const pr=$('#ct_price').value.trim(),dp=$('#ct_dep').value.trim(),txt=fillContract(S.dj.contract_template,d,S.dj.brand_name||'',pr,dp);b.disabled=true;
-      try{await flush();const r=await rpc('dj_contract_send',{p_key:S.key,p_id:ev.id,p_text:txt,p_price:pr,p_deposit:dp});ev.contract=r.contract;ev.contract_token=r.contract_token;render();await copy(contractLink(ev.contract_token));toast('החוזה מוכן והקישור הועתק')}
+      const pr=$('#ct_price').value.trim(),dp=$('#ct_dep').value.trim(),ta=$('#ct_text'),txt=ta&&ta.value.trim().length>=20?ta.value:fillContract(S.dj.contract_template,d,S.dj.brand_name||'',pr,dp);b.disabled=true;
+      try{await flush();const r=await rpc('dj_contract_send',{p_key:S.key,p_id:ev.id,p_text:txt,p_price:pr,p_deposit:dp});ev.contract=r.contract;ev.contract_token=r.contract_token;S.ctDraft=null;render();await copy(contractLink(ev.contract_token));toast('החוזה מוכן והקישור הועתק')}
       catch(err){b.disabled=false;toast(err.message==='signed'?'החוזה כבר נחתם':'השליחה נכשלה. נסו שוב')}
       break}
     case 'ctview':
@@ -1096,6 +1098,7 @@ app.addEventListener('click',async e=>{
       try{S.ct=await rpc('contract_get',{p_token:ev.contract_token});S.brand=S.ct.brand;S.ctView={id:ev.id};render()}
       catch(_){b.disabled=false;toast('לא הצלחנו לטעון את החוזה. נסו שוב')}
       break;
+    case 'ctpreview':{await flush();const pr=$('#ct_price').value.trim(),dp=$('#ct_dep').value.trim();S.ctDraft={id:ev.id,price:pr,dep:dp,text:fillContract(S.dj.contract_template,d,S.dj.brand_name||'',pr,dp)};render();const t=$('#ct_text');t&&t.scrollIntoView({block:'center'});break}
     case 'ctcopy':await copy(contractLink(ev.contract_token));toast('הקישור לחוזה הועתק');break;
     case 'ctwa':{
       const nm=d.names?' '+d.names:'',br=S.dj.brand_name||'ה-DJ';
