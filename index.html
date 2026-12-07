@@ -626,7 +626,7 @@ function renderSettings(){
   ('contract_template' in d?'<h2>נוסח החוזה</h2><p class="sub">עורכים פעם אחת, ומשתמשים בכל אירוע. השדות בסוגריים מתמלאים לבד מפרטי האירוע.</p>'+
   '<div class="field"><label for="ct_tpl">הנוסח</label><textarea id="ct_tpl" dir="auto" rows="14" maxlength="12000" style="min-height:340px">'+esc(d.contract_template||DEF_CONTRACT)+'</textarea><div class="hint">שדות אוטומטיים: '+CT_FIELDS.map(f=>'{'+f+'}').join(' , ')+'</div></div>'+
   '<div class="actions"><button class="btn accent" data-act="savetpl">שמירת הנוסח</button><button class="btn quiet" data-act="resettpl">שחזור ברירת מחדל</button></div>'+
-  '<p class="hint">הנוסח הוא דוגמה כללית ולא ייעוץ משפטי. כדאי שעורך דין יעבור עליו לפני שימוש.</p>':'')+
+  '<p class="hint">זו תבנית כללית שנועדה לעריכה, ולא ייעוץ משפטי. הנוסח, ההתאמה שלו לעסק ולחוק והשימוש בו הם באחריותך. מומלץ להתייעץ עם עורך דין לפני השימוש.</p>':'')+
   '<h3>קישור הניהול שלך</h3><p class="sub">הקישור הזה הוא המפתח לכל האירועים. אל תשתפו אותו עם לקוחות. כדאי לשמור אותו במועדפים או להוסיף למסך הבית.</p><div class="actions"><button class="btn ghost" data-act="copyadmin">העתקת קישור הניהול</button><button class="btn danger" data-act="rotate">החלפת הקישור</button></div><p class="sub">אם הקישור הגיע למישהו אחר, החלפה מבטלת אותו ויוצרת חדש.</p><p class="sub"><button class="btn quiet" data-act="howon">להציג שוב את "איך זה עובד"</button></p></div>';
 }
 
@@ -846,7 +846,7 @@ async function storyImage(){
 
 
 /* ---------- contract ---------- */
-const DEF_CONTRACT='הסכם הזמנת שירותי DJ\n\nבין: {שם העסק} (להלן: "נותן השירות")\nלבין: {שם הלקוח} (להלן: "המזמין")\n\n1. האירוע: {סוג האירוע}, בתאריך {תאריך}, בשעה {שעת התחלה}, במקום: {מקום}.\n\n2. השירות: נותן השירות יספק שירותי תקליטנות והגברה באירוע, בהתאם לפרטים שהמזמין ימלא בטופס האירוע.\n\n3. התמורה: {מחיר}. מקדמה: {מקדמה}, תשולם עם החתימה על הסכם זה. היתרה תשולם עד יום האירוע.\n\n4. ביטול: ביטול על ידי המזמין עד 30 יום לפני האירוע יזכה בהחזר המקדמה. לאחר מכן המקדמה לא תוחזר.\n\n5. שינוי במועד או במקום האירוע ייעשה בתיאום מראש ובהסכמת שני הצדדים.\n\n6. נותן השירות יגיע למקום מבעוד מועד להקמת הציוד. המזמין ידאג לנקודת חשמל ולגישה למקום.\n\n7. חתימת המזמין מטה מהווה אישור לכל האמור בהסכם זה.';
+const DEF_CONTRACT='הסכם הזמנת שירותי DJ\n\nבין: {שם העסק} (להלן: "נותן השירות")\nלבין: {שם הלקוח} (להלן: "המזמין")\n\n1. האירוע\n{סוג האירוע}, בתאריך {תאריך}, החל מהשעה {שעת התחלה}, במקום: {מקום}.\n\n2. השירות\nנותן השירות יספק שירותי תקליטנות והגברה באירוע, לפי הפרטים שהמזמין ימלא בטופס האירוע. הארכת האירוע מעבר לשעות שסוכמו תתואם מראש ותחויב בנפרד.\n\n3. התמורה ותנאי התשלום\nהמחיר הכולל: {מחיר}. מקדמה: {מקדמה}, תשולם עם החתימה על הסכם זה. היתרה תשולם עד יום האירוע.\n\n4. ביטול או דחייה על ידי המזמין\nביטול ייעשה בהודעה בכתב. בביטול עד 30 יום לפני האירוע תוחזר המקדמה. בביטול מאוחר יותר המקדמה לא תוחזר. דחיית האירוע למועד אחר תתואם בין הצדדים, בכפוף לזמינות. אין באמור כדי לגרוע מזכות ביטול שקיימת למזמין לפי חוק הגנת הצרכן.\n\n5. ביטול על ידי נותן השירות\nאם נבצר מנותן השירות להגיע, הוא ידאג לתקליטן מחליף ברמה דומה, בהסכמת המזמין, או ישיב למזמין את כל הסכומים ששולמו.\n\n6. כוח עליון\nאם האירוע לא יתקיים בשל נסיבות שאינן בשליטת הצדדים, יתאמו הצדדים מועד חלופי. אם לא יימצא מועד, יושבו למזמין הסכומים ששולמו.\n\n7. תנאים במקום האירוע\nהמזמין ידאג לנקודת חשמל תקינה, למקום מתאים לעמדה ולגישה להקמת הציוד לפני תחילת האירוע. רישיונות והיתרים של מקום האירוע הם באחריות המקום או המזמין.\n\n8. ציוד ואחריות\nנזק לציוד של נותן השירות שייגרם על ידי המזמין או אורחיו יחול על המזמין.\n\n9. כללי\nהסכם זה מבטא את כל המוסכם בין הצדדים. שינוי בו ייעשה בכתב ובהסכמת שני הצדדים. חתימת המזמין מטה מהווה אישור לכל האמור בו.';
 const CT_FIELDS=['שם הלקוח','תאריך','מקום','סוג האירוע','שעת התחלה','מחיר','מקדמה','שם העסק'];
 const money=v=>{v=String(v==null?'':v).trim();if(!v)return '';const n=v.replace(/[,\s₪]/g,'');return /^\d+(\.\d+)?$/.test(n)?Number(n).toLocaleString('en-US')+' ₪':v};
 function fillContract(tpl,d,brand,price,dep){
@@ -872,13 +872,13 @@ function renderContract(){
   contractBody();
   if(sg){
     h+='<div class="recap"><h3>חתימה</h3><dl><div><dt>שם מלא</dt><dd dir="auto">'+esc(sg.name)+'</dd></div><div><dt>מועד החתימה</dt><dd class="ltr">'+fmtDT(sg.at)+'</dd></div></dl><img class="sigimg" alt="חתימת הלקוח" src="'+esc(sg.sig)+'"></div>'+
-    '<p class="sub">ההסכם נעול. לשינוי, פנו ל-DJ.</p><div class="actions"><button class="btn accent" data-act="ctprint">הדפסה או שמירה כ-PDF</button></div></div>';
+    '<p class="sub">ההסכם נעול. לשינוי, פנו ל-DJ.</p><p class="hint">ההסכם הוא בין המזמין לבין נותן השירות בלבד. סגרנו אירוע מספקת את כלי החתימה ואינה צד להסכם.</p><div class="actions"><button class="btn accent" data-act="ctprint">הדפסה או שמירה כ-PDF</button></div></div>';
     app.innerHTML=h;return;
   }
   h+='<h2>חתימה</h2><div class="field"><label for="ct_name">שם מלא</label><input type="text" id="ct_name" dir="auto" autocomplete="name" maxlength="80"></div>'+
   '<div class="field"><label id="siglbl">חתימה</label><div class="sigbox"><canvas id="sig" aria-labelledby="siglbl" role="img"></canvas><span class="sighint">חותמים כאן, עם האצבע או העכבר</span></div><button class="btn quiet" data-act="sigclear">ניקוי החתימה</button></div>'+
   '<label class="sw"><input type="checkbox" id="ct_ok"><span>קראתי את ההסכם ואני מאשר/ת את תנאיו</span></label>'+
-  '<div class="actions"><button class="btn accent" data-act="ctsign">אישור וחתימה</button></div></div>';
+  '<div class="actions"><button class="btn accent" data-act="ctsign">אישור וחתימה</button></div><p class="hint">ההסכם הוא בין המזמין לבין נותן השירות בלבד. סגרנו אירוע מספקת את כלי החתימה ואינה צד להסכם.</p></div>';
   app.innerHTML=h;initSig();
 }
 function renderContractKeep(){const n=$('#ct_name').value,o=$('#ct_ok').checked;renderContract();$('#ct_name').value=n;$('#ct_ok').checked=o}
@@ -902,7 +902,7 @@ function contractBox(e){
   if(!('contract_template' in S.dj)) return '';
   const k=e.contract,d=e.data;
   let h='<h3>חוזה</h3>';
-  if(k&&k.signed) return h+'<div class="revbox"><strong class="okt">חתום ✓</strong><p dir="auto">'+esc(k.signed.name)+' , <span class="ltr">'+fmtDT(k.signed.at)+'</span></p><div class="actions"><a class="btn ghost" target="_blank" rel="noopener" href="'+contractLink(e.token)+'">צפייה והדפסת החוזה החתום</a></div></div>';
+  if(k&&k.signed) return h+'<div class="revbox"><strong class="okt">חתום ✓</strong><p dir="auto">'+esc(k.signed.name)+' , <span class="ltr">'+fmtDT(k.signed.at)+'</span></p><div class="actions"><a class="btn ghost" target="_blank" rel="noopener" href="'+contractLink(e.contract_token)+'">צפייה והדפסת החוזה החתום</a></div></div>';
   if(k) return h+'<div class="revbox"><strong>ממתין לחתימה</strong><p>נשלח ב-<span class="ltr">'+fmtDT(k.sent_at)+'</span>'+(k.price?' , מחיר '+esc(money(k.price)):'')+'</p><div class="actions"><button class="btn accent" data-act="ctwa">שליחה בוואטסאפ</button><button class="btn ghost" data-act="ctcopy">העתקת קישור לחוזה</button><button class="btn quiet" data-act="ctcancel">ביטול החוזה ועריכה מחדש</button></div></div>';
   return h+'<p class="sub">הנוסח נלקח מההגדרות, ופרטי האירוע נכנסים אליו לבד. אחרי שהלקוח חותם אי אפשר לשנות.</p>'+
   '<div class="row"><div class="field"><label for="ct_price">מחיר</label><input type="text" inputmode="numeric" id="ct_price" dir="ltr" placeholder="4500" maxlength="40"></div><div class="field"><label for="ct_dep">מקדמה</label><input type="text" inputmode="numeric" id="ct_dep" dir="ltr" placeholder="1000" maxlength="40"></div></div>'+
@@ -1068,15 +1068,15 @@ app.addEventListener('click',async e=>{
       break}
     case 'ctsend':{
       const pr=$('#ct_price').value.trim(),dp=$('#ct_dep').value.trim(),txt=fillContract(S.dj.contract_template,d,S.dj.brand_name||'',pr,dp);b.disabled=true;
-      try{await flush();const r=await rpc('dj_contract_send',{p_key:S.key,p_id:ev.id,p_text:txt,p_price:pr,p_deposit:dp});ev.contract=r.contract;render();await copy(contractLink(ev.token));toast('החוזה מוכן והקישור הועתק')}
+      try{await flush();const r=await rpc('dj_contract_send',{p_key:S.key,p_id:ev.id,p_text:txt,p_price:pr,p_deposit:dp});ev.contract=r.contract;ev.contract_token=r.contract_token;render();await copy(contractLink(ev.contract_token));toast('החוזה מוכן והקישור הועתק')}
       catch(err){b.disabled=false;toast(err.message==='signed'?'החוזה כבר נחתם':'השליחה נכשלה. נסו שוב')}
       break}
-    case 'ctcopy':await copy(contractLink(ev.token));toast('הקישור לחוזה הועתק');break;
+    case 'ctcopy':await copy(contractLink(ev.contract_token));toast('הקישור לחוזה הועתק');break;
     case 'ctwa':{
       const nm=d.names?' '+d.names:'',br=S.dj.brand_name||'ה-DJ';
-      window.open('https://wa.me/'+waPhone(d.contact_phone)+'?text='+encodeURIComponent('היי'+nm+', כאן '+br+'. מצורף הסכם ההזמנה לאירוע'+(d.date?' בתאריך '+fmtDate(d.date):'')+'. אפשר לקרוא ולחתום ישר מהטלפון:\n'+contractLink(ev.token)),'_blank','noopener');break}
+      window.open('https://wa.me/'+waPhone(d.contact_phone)+'?text='+encodeURIComponent('היי'+nm+', כאן '+br+'. מצורף הסכם ההזמנה לאירוע'+(d.date?' בתאריך '+fmtDate(d.date):'')+'. אפשר לקרוא ולחתום ישר מהטלפון:\n'+contractLink(ev.contract_token)),'_blank','noopener');break}
     case 'ctcancel':
-      try{await rpc('dj_contract_cancel',{p_key:S.key,p_id:ev.id});ev.contract=null;render();toast('החוזה בוטל. אפשר לשלוח חדש')}
+      try{await rpc('dj_contract_cancel',{p_key:S.key,p_id:ev.id});ev.contract=null;ev.contract_token=null;render();toast('החוזה בוטל. אפשר לשלוח חדש')}
       catch(err){toast(err.message==='signed'?'החוזה כבר נחתם ואי אפשר לבטל':'הפעולה נכשלה. נסו שוב')}
       break;
     case 'savetpl':{
