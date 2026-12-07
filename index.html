@@ -520,12 +520,13 @@ function render(){
   if(S.view==='booth') return renderBooth();
   if(S.view==='event') return renderEditor();
   if(S.view==='settings'){renderSettings();return tabs('settings')}
+  if(S.view==='tpl'){renderTpl();return tabs('doc')}
   renderList();tabs('events');
 }
-const IC={home:'<path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4z"/>',djs:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z"/>',join:'<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',events:'<path d="M5 6.5h14V20H5zM5 10.5h14M9 4v4M15 4v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',me:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zm-7.5 8a7.5 7.5 0 0115 0z"/>',settings:'<path d="M5 7h9M18 7h1M5 12h2M11 12h8M5 17h9M18 17h1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="17" r="2"/>'};
+const IC={doc:'<path d="M7 3.5h7l4 4V20.5H7zM14 3.5v4h4M9.5 12h6M9.5 15.5h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',home:'<path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4z"/>',djs:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z"/>',join:'<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',events:'<path d="M5 6.5h14V20H5zM5 10.5h14M9 4v4M15 4v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',me:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zm-7.5 8a7.5 7.5 0 0115 0z"/>',settings:'<path d="M5 7h9M18 7h1M5 12h2M11 12h8M5 17h9M18 17h1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="17" r="2"/>'};
 function tabs(on){
   const home=location.origin+BASE,adm=S.mode==='admin',has=!!ls.get('djkey');
-  const it=adm?[['events','אירועים','back',1],['me','הדף שלי',S.dj&&S.dj.slug?profLink(S.dj.slug):home,0],['settings','הגדרות','settings',1]]
+  const it=adm?[['events','אירועים','back',1]].concat(S.dj&&'contract_template' in S.dj?[['doc','חוזה','tpl',1]]:[],[['me','הדף שלי',S.dj&&S.dj.slug?profLink(S.dj.slug):home,0],['settings','הגדרות','settings',1]])
     :[['home','בית',home+'?l'+(S.sample?'&demo':''),0],['djs','DJs',home+'?x'+(S.sample?'&demo':''),0],has?['events','הניהול שלי',home,0]:['join','הצטרפות',home+'?l'+(S.sample?'&demo':'')+'#join',0]];
   if(on==='home'&&location.hash==='#join'&&!has) on='join';
   const old=app.querySelector('.tabs');old&&old.remove();
@@ -624,10 +625,7 @@ function renderSettings(){
   '<div class="field"><label for="p_ig">אינסטגרם</label><input type="text" id="p_ig" dir="ltr" maxlength="60" value="'+esc(d.instagram||'')+'"><div class="hint">שם המשתמש, בלי @.</div></div>'+
   '<label class="sw"><input type="checkbox" id="p_listed"'+(d.listed?' checked':'')+'><span>להופיע בעמוד ה-DJs הציבורי של סגרנו אירוע</span></label>'+
   '<div class="actions"><button class="btn accent" data-act="savepublic">שמירת הדף האישי</button>'+(d.slug?'<a class="btn ghost" target="_blank" rel="noopener" href="'+profLink(d.slug)+'">צפייה בדף</a>':'')+'</div>'+
-  ('contract_template' in d?'<h2>נוסח החוזה</h2><p class="sub">עורכים פעם אחת, ומשתמשים בכל אירוע. השדות בסוגריים מתמלאים לבד מפרטי האירוע.</p>'+
-  '<div class="field"><label for="ct_tpl">הנוסח</label><textarea id="ct_tpl" dir="auto" rows="14" maxlength="12000" style="min-height:340px">'+esc(d.contract_template||DEF_CONTRACT)+'</textarea><div class="hint">שדות אוטומטיים: '+CT_FIELDS.map(f=>'{'+f+'}').join(' , ')+'</div></div>'+
-  '<div class="actions"><button class="btn accent" data-act="savetpl">שמירת הנוסח</button><button class="btn quiet" data-act="resettpl">שחזור ברירת מחדל</button></div>'+
-  '<p class="hint">זו תבנית כללית שנועדה לעריכה, ולא ייעוץ משפטי. הנוסח, ההתאמה שלו לעסק ולחוק והשימוש בו הם באחריותך. מומלץ להתייעץ עם עורך דין לפני השימוש.</p>':'')+
+  ('contract_template' in d?'<h2>החוזה שלי</h2><p class="sub">נוסח החוזה שנשלח ללקוחות לחתימה.</p><div class="actions"><button class="btn ghost" data-act="tpl">עריכת נוסח החוזה</button></div>':'')+
   '<h3>קישור הניהול שלך</h3><p class="sub">הקישור הזה הוא המפתח לכל האירועים. אל תשתפו אותו עם לקוחות. כדאי לשמור אותו במועדפים או להוסיף למסך הבית.</p><div class="actions"><button class="btn ghost" data-act="copyadmin">העתקת קישור הניהול</button><button class="btn danger" data-act="rotate">החלפת הקישור</button></div><p class="sub">אם הקישור הגיע למישהו אחר, החלפה מבטלת אותו ויוצרת חדש.</p><p class="sub"><button class="btn quiet" data-act="howon">להציג שוב את "איך זה עובד"</button></p></div>';
 }
 
@@ -899,6 +897,15 @@ function printContract(){
   $('#print').innerHTML='<div class="ph"><strong style="font-size:18pt">'+esc(S.brand.brand_name||'')+'</strong><span>הסכם הזמנה</span></div>'+contractBody()+(sg?'<div class="psig"><p>שם מלא: <bdi>'+esc(sg.name)+'</bdi></p><p>מועד החתימה: <bdi dir="ltr">'+fmtDT(sg.at)+'</bdi></p><img alt="" src="'+esc(sg.sig)+'"><p>נחתם באופן דיגיטלי באמצעות סגרנו אירוע.</p></div>':'');
   window.print();
 }
+function renderTpl(){
+  const d=S.dj;
+  app.innerHTML='<div class="wrap"><div class="top">'+brandHTML(d)+'</div><h1 class="pg">החוזה שלי</h1><p class="sub">זה הנוסח שהלקוחות שלך מקבלים לחתימה. עורכים אותו פעם אחת, והוא משמש לכל אירוע.</p>'+
+  '<div class="how"><h3>איך זה עובד</h3><div class="wl"><div><b>1</b><span><strong>עורכים את הנוסח כאן</strong>אפשר להשאיר את התבנית, לשנות סעיפים, או למחוק הכל ולהדביק חוזה משלך.</span></div><div><b>2</b><span><strong>באירוע: ניהול, ואז "תצוגה מקדימה לפני שליחה"</strong>רואים את החוזה עם פרטי הלקוח, ואפשר לתקן רק לאירוע הזה.</span></div><div><b>3</b><span><strong>שולחים, והלקוח חותם מהטלפון</strong>אצלך יופיע "חתום ✓" עם החוזה החתום.</span></div></div></div>'+
+  '<div class="field"><label for="ct_tpl">נוסח החוזה</label><textarea id="ct_tpl" dir="auto" rows="18" maxlength="12000" style="min-height:460px">'+esc(d.contract_template||DEF_CONTRACT)+'</textarea></div>'+
+  '<div class="field"><label>הוספת שדה שמתמלא לבד</label><div class="chips">'+CT_FIELDS.map(f=>'<button class="chip" data-act="tplins" data-f="'+f+'">'+f+'</button>').join('')+'</div><div class="hint">לחיצה מוסיפה את השדה במקום שבו הסמן נמצא בטקסט. בחוזה שנשלח הוא יוחלף בפרטי האירוע.</div></div>'+
+  '<div class="actions"><button class="btn accent" data-act="savetpl">שמירת הנוסח</button><button class="btn quiet" data-act="resettpl">שחזור התבנית שלנו</button></div>'+
+  '<p class="hint">זו תבנית כללית שנועדה לעריכה, ולא ייעוץ משפטי. הנוסח, ההתאמה שלו לעסק ולחוק והשימוש בו הם באחריותך. מומלץ להתייעץ עם עורך דין לפני השימוש.</p></div>';
+}
 function contractBox(e){
   if(!('contract_template' in S.dj)) return '';
   const k=e.contract,d=e.data;
@@ -914,7 +921,7 @@ function contractBox(e){
   '<div class="row"><div class="field"><label for="ct_price">מחיר</label><input type="text" inputmode="numeric" id="ct_price" dir="ltr" placeholder="4500" maxlength="40" value="'+esc(dr?dr.price:'')+'"></div><div class="field"><label for="ct_dep">מקדמה</label><input type="text" inputmode="numeric" id="ct_dep" dir="ltr" placeholder="1000" maxlength="40" value="'+esc(dr?dr.dep:'')+'"></div></div>'+
   (d.names&&d.date?'':'<p class="hint">כדאי למלא קודם שם לקוח ותאריך, כדי שייכנסו לחוזה.</p>')+
   (dr?'<div class="field"><label for="ct_text">כך החוזה יישלח. אפשר לערוך כאן, רק לאירוע הזה</label><textarea id="ct_text" dir="auto" rows="16" maxlength="12000" style="min-height:380px">'+esc(dr.text)+'</textarea><div class="hint">שינוי במחיר או במקדמה למעלה? לחצו שוב "תצוגה מקדימה" כדי לעדכן את הנוסח.</div></div>':'')+
-  '<div class="actions">'+(dr?'<button class="btn accent" data-act="ctsend">שלח חוזה לחתימה</button><button class="btn ghost" data-act="ctpreview">עדכון התצוגה</button><button class="btn quiet" data-act="settings">עריכת הנוסח הקבוע</button>':'<button class="btn accent" data-act="ctpreview">תצוגה מקדימה לפני שליחה</button><button class="btn quiet" data-act="settings">עריכת הנוסח הקבוע</button>')+'</div>';
+  '<div class="actions">'+(dr?'<button class="btn accent" data-act="ctsend">שלח חוזה לחתימה</button><button class="btn ghost" data-act="ctpreview">עדכון התצוגה</button><button class="btn quiet" data-act="tpl">עריכת הנוסח הקבוע</button>':'<button class="btn accent" data-act="ctpreview">תצוגה מקדימה לפני שליחה</button><button class="btn quiet" data-act="tpl">עריכת הנוסח הקבוע</button>')+'</div>';
 }
 
 /* ---------- booth ---------- */
@@ -1002,7 +1009,7 @@ const grow=t=>{t.style.height='auto';t.style.height=Math.max(50,t.scrollHeight+3
 new MutationObserver(()=>document.querySelectorAll('.tl textarea.ti').forEach(grow)).observe(app,{childList:true});
 app.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.tl textarea.ti'))grow(e.target)});
 app.addEventListener('change',e=>{if(e.target&&e.target.id==='f_date')render()});
-const APP_VER=25;
+const APP_VER=26;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
@@ -1098,6 +1105,8 @@ app.addEventListener('click',async e=>{
       try{S.ct=await rpc('contract_get',{p_token:ev.contract_token});S.brand=S.ct.brand;S.ctView={id:ev.id};render()}
       catch(_){b.disabled=false;toast('לא הצלחנו לטעון את החוזה. נסו שוב')}
       break;
+    case 'tpl':await flush();S.view='tpl';render();scrollTo(0,0);break;
+    case 'tplins':{const t=$('#ct_tpl'),f='{'+b.dataset.f+'}',st=t.selectionStart==null?t.value.length:t.selectionStart,en=t.selectionEnd==null?st:t.selectionEnd;t.value=t.value.slice(0,st)+f+t.value.slice(en);t.focus();t.selectionStart=t.selectionEnd=st+f.length;toast('השדה נוסף לנוסח');break}
     case 'ctpreview':{await flush();const pr=$('#ct_price').value.trim(),dp=$('#ct_dep').value.trim();S.ctDraft={id:ev.id,price:pr,dep:dp,text:fillContract(S.dj.contract_template,d,S.dj.brand_name||'',pr,dp)};render();const t=$('#ct_text');t&&t.scrollIntoView({block:'center'});break}
     case 'ctcopy':await copy(contractLink(ev.contract_token));toast('הקישור לחוזה הועתק');break;
     case 'ctwa':{
