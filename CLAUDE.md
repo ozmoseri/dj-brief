@@ -27,6 +27,8 @@ Slogan: "פחות וואטסאפ. יותר רחבה." Always answer the owner in
 - `ctDraft()`: the contract being prepared, kept in localStorage `ctd_<event id>`. Unedited text follows the event details, edited text is never overwritten without asking.
 - `attention()`: the "דורש תשומת לב" list. WhatsApp buttons open a prefilled chat and a human presses send.
 - Booth: `renderBooth()` draws once and `tick()` updates in place. Songs marked as played are kept on the device (`played_<event id>`).
+- Motion and sound: `initStage()` (landing stage: chat bubbles turn into a dance floor, pads and a beat made with WebAudio, sound only after a tap), `party()` (confetti), `openStudio()` (story image, or a short mp4 where the browser can record one, drawn by `drawStory`), `tonightHTML()` (tonight card with countdown). Everything decorative checks `calm()` (reduced motion). Celebrations fire once, after the action really succeeded.
+- "גל הרחבה": `waveHTML` (editable) and `waveSVG` (read only), stored as `events.data.energy`, five numbers 0 to 100. `norm()` drops anything else. It is saved only after the client touches it.
 - `sandbox()`: the in-memory server behind `?try`. A new `dj_*` RPC needs a case there too.
 - `sw.js`: only the app page is cached as `index`. Other pages must never replace it.
 
@@ -36,7 +38,7 @@ Supabase project ref `vtuyhvbgcwlzwtjlnydb` (free plan).
 
 - Tables `djs`, `events`, `join_requests`. RLS on, no policies. All access goes through `security definer` RPCs gated by a secret: `dj_*` take the admin key, `client_*` the event token, `contract_*` the contract token.
 - Saves send `p_base` (the `updated_at` last seen). A mismatch returns `{conflict:true,...}`.
-- Event content is in `events.data` (jsonb): `names, pron, type, date, start, end, venue, city, guests, contact_name, contact_phone, genres[], vibe, moments{}, playlist, must[], nice[], no[], timeline[{id,time,title,note}], notes, submitted, submitted_at`.
+- Event content is in `events.data` (jsonb): `names, pron, type, date, start, end, venue, city, guests, contact_name, contact_phone, genres[], vibe, moments{}, playlist, must[], nice[], no[], timeline[{id,time,title,note}], energy[5], notes, submitted, submitted_at`.
 - Contracts: `djs.contract_template`, `events.contract` (`text, price, deposit, sent_at, signed{name,sig,at,agreed}`), `events.contract_token`. Signed contracts are immutable in SQL. Lists and `dj_get_event` come without the contract text and the signature image, `contract_get` returns both.
 - `contract_get.event` may be live event data, so the signed view shows only what is frozen in the contract itself.
 - Locking: `locked`, or automatic `lock_days` before `data.date`, enforced in `client_save`.

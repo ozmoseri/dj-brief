@@ -302,6 +302,53 @@ input[type=password]{width:100%;background:var(--card);border:1.5px solid var(--
 .pl.on>span:last-child{opacity:.5;text-decoration:line-through}.pl small{text-decoration:none}
 @media (max-width:820px){.booth{padding:16px 16px 40px}.bstrip{top:-16px;font-size:18px}.booth .bh{align-items:flex-start}.booth .bc{flex-direction:column;align-items:flex-end;gap:8px}.booth .bt li{grid-template-columns:78px 1fr;padding:10px 8px}.booth .bt .tm{font-size:34px}.booth .bt .tt{font-size:19px}}
 @media print{#net,#sbx{display:none!important}}
+/* v29: motion */
+.btn,.chip,.pads button,.pl{transition:transform .12s}.btn:active,.chip:active,.pads button:active{transform:scale(.95)}
+.party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+@media (prefers-reduced-motion:no-preference){
+.toast{animation:tin .28s cubic-bezier(.2,1.5,.4,1)}@keyframes tin{from{transform:translateY(18px) scale(.94);opacity:0}}
+.sn>.steps~*,.sn>h2{animation:sn .3s cubic-bezier(.2,.8,.3,1)}@keyframes sn{from{transform:translateX(-34px);opacity:0}}
+.sp>.steps~*,.sp>h2{animation:sp .3s cubic-bezier(.2,.8,.3,1)}@keyframes sp{from{transform:translateX(34px);opacity:0}}
+.songlist li.inn{animation:sinn .45s cubic-bezier(.2,1.3,.4,1)}@keyframes sinn{from{transform:translateX(60px);opacity:0;background:#FFE9BF}}
+.songlist li.inn img{animation:vin .7s cubic-bezier(.2,.8,.3,1)}@keyframes vin{from{transform:rotate(-300deg) scale(.4);border-radius:50%}}
+.chip.pop{animation:cpop .3s cubic-bezier(.2,1.8,.4,1)}@keyframes cpop{from{transform:scale(.86)}}
+.stars button.on{animation:st .4s cubic-bezier(.2,1.8,.4,1) both}.stars button:nth-child(2){animation-delay:.04s}.stars button:nth-child(3){animation-delay:.08s}.stars button:nth-child(4){animation-delay:.12s}.stars button:nth-child(5){animation-delay:.16s}@keyframes st{from{transform:scale(.4) rotate(-40deg)}}
+.stamp{animation:stamp .5s cubic-bezier(.3,1.4,.5,1) .15s both}@keyframes stamp{from{transform:rotate(-30deg) scale(2.6);opacity:0}}
+.meter.up i.on{animation:mup .5s cubic-bezier(.2,1.8,.4,1)}@keyframes mup{from{transform:scaleY(.2)}}
+.meter.full i,.tn8 .eqb i{animation:eq2 .62s ease-in-out infinite alternate}@keyframes eq2{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.booth .bt li.flash{animation:fl 1s ease-out 2}@keyframes fl{0%{box-shadow:0 0 0 0 rgba(255,176,32,.9)}100%{box-shadow:0 0 0 26px rgba(255,176,32,0)}}
+.bstrip .soon b{animation:sn2 1s ease-in-out infinite alternate}@keyframes sn2{to{opacity:.45}}
+}
+.meter{display:inline-flex;align-items:flex-end;gap:4px;height:30px;flex:none}.meter i{display:block;width:7px;border-radius:4px;background:var(--line);transform-origin:bottom;height:36%;transition:height .4s,background .4s}.meter i.on{background:var(--accent)}
+.meter i:nth-child(1).on{height:52%}.meter i:nth-child(2).on{height:100%}.meter i:nth-child(3).on{height:70%}.meter i:nth-child(4).on{height:44%}.meter i:nth-child(2),.tn8 .eqb i:nth-child(2n){animation-delay:-.2s}.meter i:nth-child(3),.tn8 .eqb i:nth-child(3n){animation-delay:-.43s}.tn8 .eqb i:nth-child(5n){animation-delay:-.31s}
+.banner.mt{display:flex;align-items:center;gap:14px}
+.stamp{position:absolute;inset-inline-end:14px;top:50%;margin-top:-44px;width:88px;height:88px;border-radius:50%;border:4px double #0B7D55;color:#0B7D55;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:30px;line-height:1;transform:rotate(-14deg)}.banner.okb:has(.stamp){position:relative;min-height:108px;justify-content:center;padding-inline-end:116px}
+/* landing stage */
+.stage{position:relative;height:400px;margin:28px 0 8px;border-radius:24px;overflow:hidden;background:#120E22;color:#fff;isolation:isolate}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
+.chats{position:absolute;inset:0;pointer-events:none}.cb{position:absolute;background:#fff;color:#17132B;border-radius:16px 16px 16px 4px;padding:9px 14px;font-size:16px;font-weight:500;white-space:nowrap;opacity:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.cb.c0{top:20px;right:16px}.cb.c1{top:62px;left:14px;background:#D9F5E8}.cb.c2{top:106px;right:34px}.cb.c3{top:150px;left:26px;background:#D9F5E8}.cb.c4{top:194px;right:12px}.cb.c5{top:238px;left:12px;background:#D9F5E8}.cb.c6{top:280px;right:28px}
+.stage.ready .cb{display:none}
+.onelink{position:absolute;top:24px;left:50%;transform:translateX(-50%) scale(.2);opacity:0;display:flex;align-items:flex-end;gap:5px;background:#fff;color:#17132B;border-radius:999px;padding:12px 24px 12px 26px;pointer-events:none;white-space:nowrap;transition:transform .55s cubic-bezier(.2,1.7,.4,1),opacity .2s}.onelink b{font-family:var(--display);font-size:34px;line-height:.8;margin-inline-start:9px}
+.onelink i{display:block;width:6px;border-radius:3px;background:var(--accent);height:12px}.onelink i:nth-child(2){height:26px}.onelink i:nth-child(3){height:18px}.onelink i:nth-child(4){height:9px}.stage.ready .onelink{opacity:1;transform:translateX(-50%)}.stage.still .onelink{transition:none}
+.pads{position:absolute;inset-inline:12px;bottom:12px;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;gap:8px}.pads button{border:0;border-radius:14px;min-height:62px;color:#fff;font-weight:600;font-size:16px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);touch-action:manipulation;padding:0}
+.pads button.hit{background:var(--cue);color:#17132B}.pads [data-act=beat]{background:#fff;color:#17132B;display:flex;align-items:center;justify-content:center;gap:6px}.pads svg{width:24px;height:24px;fill:currentColor}.pads .ps,.pads .on .pp{display:none}.pads .on .ps{display:block}.pads [data-act=beat].on{background:var(--cue)}
+.stcap{font-size:15px;color:var(--muted);margin:0 0 8px;text-align:center}
+/* energy wave */
+.wsub{margin-bottom:10px}.wave{position:relative;height:176px;border-radius:16px;background:#120E22;overflow:hidden;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}.wave svg{position:absolute;inset:0;width:100%;height:100%}.wave .wf{opacity:.35;transition:opacity .3s}.wave.set .wf{opacity:1}.wl2{stroke:#fff;stroke-width:3}.wn{stroke:#fff;stroke-width:2;stroke-dasharray:4 4}
+.wave .wd{position:absolute;width:44px;height:44px;margin:-22px -22px 0 0;border:0;background:none;padding:0}.wd::after{content:'';position:absolute;inset:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.22);transition:transform .15s}.wave.drag .wd:focus::after{transform:scale(1.35)}
+.wlab{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0 4px;text-align:center;font-size:13px;color:var(--muted);line-height:1.3}.wlab b{display:block;color:var(--ink);font-size:15px;min-height:20px}
+.recap .wave{height:110px;margin-top:10px;cursor:default}.recap .wave .wd,.booth .wave .wd{display:none}.booth .wave{height:88px;cursor:default;background:#171230}.booth .btn.sm{white-space:nowrap}@media (max-width:820px){.booth .wave{height:58px}.booth [data-act=full]{display:none}.bwave h4{margin-top:14px}}#f_playlist:placeholder-shown{direction:rtl}.booth .wlab{color:#A9A2C9}.booth .wlab b{color:#F3F1FA}
+/* tonight */
+.tn8{position:relative;overflow:hidden;background:#120E22;color:#fff;border-radius:20px;padding:18px 20px 20px;margin:0 0 18px;isolation:isolate}.tn8 .k{font-weight:600;color:var(--cue)}.tn8 h3{font-family:var(--display);font-size:38px;line-height:1;margin:4px 0}.tn8 p{margin:0;color:#D9D5EA}
+.tn8 .cd{font-family:var(--display);font-size:60px;line-height:1;margin:10px 0 2px;direction:ltr;text-align:right;min-height:60px}.tn8 .cd b{font-variant-numeric:tabular-nums}.tn8 .actions{margin-top:12px}.tn8 .eqb{position:absolute;inset:auto 0 0 0;height:74%;display:flex;align-items:flex-end;gap:5px;padding:0 10px;z-index:-1;opacity:.28}.tn8 .eqb i{flex:1;border-radius:6px 6px 0 0;background:var(--accent);transform-origin:bottom;height:52%}.tn8 .eqb i:nth-child(3n){height:88%;background:var(--cue)}.tn8 .eqb i:nth-child(4n+1){height:34%;background:#7C5CFF}
+.tp{height:10px;border-radius:5px;background:rgba(255,255,255,.18);margin:16px 0 4px;overflow:hidden}.tp i{display:block;height:100%;border-radius:5px;background:var(--cue)}
+/* booth */
+.booth .bt li.now{background:linear-gradient(to left,#FFB020 var(--p,0%),#D98E0A var(--p,0%))}.booth .bt li{transition:opacity .6s}
+/* story studio */
+.studio{position:fixed;inset:0;z-index:70;background:rgba(14,11,28,.96);color:#fff;overflow:auto;display:flex;justify-content:center;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}.studio .sin{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:12px}.studio .sh{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:19px}.studio .sh .btn{background:#2E2850}
+.studio canvas{height:min(62dvh,640px);aspect-ratio:9/16;border-radius:18px;background:#000}.studio .chips{justify-content:center}.studio .chip{border-color:#6A618F;color:#fff}.studio .chip.on{background:#fff;color:#17132B}.studio .sb{margin:0;justify-content:center}.studio .fine{margin:0;font-size:14px;color:#A9A2C9;text-align:center}
+@media print{.party,.studio{display:none!important}#print .wave{position:static;height:auto;background:none;border-radius:0}#print .wave svg{position:static;height:26mm;border:1px solid #999}#print .wl2{stroke:#000;stroke-width:2}#print .wf{opacity:.5}#print .wlab b{color:#000}}
 </style>
 </head>
 <body>
@@ -313,7 +360,7 @@ const SUPA='https://vtuyhvbgcwlzwtjlnydb.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0dXlodmJnY3dsend0amxueWRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2OTQ4OTgsImV4cCI6MjExMDI3MDg5OH0.Ws0SaVhGo1mpRa5bdNCprVSDoCfEfRK9586gYpctj3w';
 
 const DEMO_TOKEN='aaff67b3c09f4b5eac4b';
-const DEMO={"data":{"no":[{"a":"","t":"מזרחית בקבלת פנים"}],"end":"01:00","city":"ראשון לציון","date":"2027-05-12","must":[{"a":"דוגמה","t":"השיר שפותח את הרחבה"},{"a":"דוגמה","t":"השיר של החברים מהצבא"},{"a":"דוגמה","t":"השיר של סבתא"}],"nice":[{"a":"דוגמה","t":"להיט מהקיץ האחרון"}],"pron":"דָּנָה וְיוֹאָב","type":"חתונה","vibe":"מתחילים רגוע בקבלת פנים, מזרחית חזקה בסבב הראשון, ובסוף האוס לחברים.","names":"דנה ויואב","notes":"זה אירוע לדוגמה. אפשר לשחק עם הטופס בחופשיות.","start":"19:00","venue":"גן אירועים לדוגמה","genres":["מזרחית","פופ ישראלי","להיטים לועזיים","האוס / טכנו"],"guests":300,"moments":{"ריקוד ראשון":"שיר לדוגמה, האמן שתבחרו","כניסת החתן לחופה":"שיר לדוגמה, האמן שתבחרו","כניסת הכלה לחופה":"שיר לדוגמה, האמן שתבחרו"},"playlist":"","timeline":[{"note":"מוזיקה רגועה, בלי מזרחית","time":"19:00","title":"קבלת פנים"},{"note":"","time":"20:15","title":"חופה"},{"note":"","time":"20:45","title":"כניסה לרחבה וריקוד ראשון"},{"note":"","time":"21:00","title":"מנה ראשונה"},{"note":"לפתוח חזק","time":"21:30","title":"סבב ריקודים ראשון"},{"note":"","time":"22:30","title":"מנה עיקרית"},{"note":"","time":"23:00","title":"סבב ריקודים שני"},{"note":"","time":"01:00","title":"סיום"}],"contact_name":"דנה (דוגמה)","contact_phone":""},"brand":{"logo":null,"slug":null,"phone":null,"accent":"#FF3D6E","reviews":0,"brand_name":"DJ לדוגמה"},"review":null,"is_demo":true,"is_locked":false,"lock_days":0,"updated_at":"2026-11-15T01:44:24.158491+00:00"};
+const DEMO={"data":{"no":[{"a":"","t":"מזרחית בקבלת פנים"}],"energy":[20,35,80,100,60],"end":"01:00","city":"ראשון לציון","date":"2027-05-12","must":[{"a":"דוגמה","t":"השיר שפותח את הרחבה"},{"a":"דוגמה","t":"השיר של החברים מהצבא"},{"a":"דוגמה","t":"השיר של סבתא"}],"nice":[{"a":"דוגמה","t":"להיט מהקיץ האחרון"}],"pron":"דָּנָה וְיוֹאָב","type":"חתונה","vibe":"מתחילים רגוע בקבלת פנים, מזרחית חזקה בסבב הראשון, ובסוף האוס לחברים.","names":"דנה ויואב","notes":"זה אירוע לדוגמה. אפשר לשחק עם הטופס בחופשיות.","start":"19:00","venue":"גן אירועים לדוגמה","genres":["מזרחית","פופ ישראלי","להיטים לועזיים","האוס / טכנו"],"guests":300,"moments":{"ריקוד ראשון":"שיר לדוגמה, האמן שתבחרו","כניסת החתן לחופה":"שיר לדוגמה, האמן שתבחרו","כניסת הכלה לחופה":"שיר לדוגמה, האמן שתבחרו"},"playlist":"","timeline":[{"note":"מוזיקה רגועה, בלי מזרחית","time":"19:00","title":"קבלת פנים"},{"note":"","time":"20:15","title":"חופה"},{"note":"","time":"20:45","title":"כניסה לרחבה וריקוד ראשון"},{"note":"","time":"21:00","title":"מנה ראשונה"},{"note":"לפתוח חזק","time":"21:30","title":"סבב ריקודים ראשון"},{"note":"","time":"22:30","title":"מנה עיקרית"},{"note":"","time":"23:00","title":"סבב ריקודים שני"},{"note":"","time":"01:00","title":"סיום"}],"contact_name":"דנה (דוגמה)","contact_phone":""},"brand":{"logo":null,"slug":null,"phone":null,"accent":"#FF3D6E","reviews":0,"brand_name":"DJ לדוגמה"},"review":null,"is_demo":true,"is_locked":false,"lock_days":0,"updated_at":"2026-11-15T01:44:24.158491+00:00"};
 async function rpc(fn,args){
   if(SBX) return clone(sandbox(fn,args||{}));
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);let r;
@@ -435,6 +482,7 @@ function norm(d){ // whatever arrives, the screens get the shape they expect
   d.timeline=(Array.isArray(d.timeline)?d.timeline:[]).filter(r=>r&&typeof r==='object');
   const used=new Set(d.timeline.map(r=>r.id).filter(i=>typeof i==='string'&&i)),seen=new Set();
   d.timeline.forEach((r,i)=>{r.time=str(r.time);r.title=str(r.title);r.note=str(r.note);if(typeof r.id!=='string'||!r.id||seen.has(r.id)){let n='r'+i;while(used.has(n)||seen.has(n))n+='x';r.id=n}seen.add(r.id)});
+  if(d.energy!=null&&!okWave(d.energy)) delete d.energy;
   if(!d.moments||typeof d.moments!=='object'||Array.isArray(d.moments)) d.moments={};
   for(const k in d.moments){const v=d.moments[k];if(typeof v!=='string')d.moments[k]=v&&v.t?str(v.t)+(v.a?', '+str(v.a):''):''}
   return d;
@@ -642,6 +690,7 @@ function nav(push){
   try{history[push?'pushState':'replaceState'](st,'')}catch(_){}
 }
 window.addEventListener('popstate',async e=>{
+  closeStudio();
   const st=e.state;
   if(S.mode==='client'){commitFields();if(dirty)flush();S.step=st&&st.m==='c'?st.step:0;render();scrollTo(0,0);return}
   if(S.mode!=='admin') return;
@@ -753,14 +802,212 @@ async function loadAdmin(){
   document.title=(r.dj.brand_name||'DJ')+' | ניהול אירועים';
 }
 
+/* ---------- motion: only when something happens, and never for people who asked for less of it ---------- */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const accent=()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#FF3D6E';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function party(n){ // equalizer bars and notes thrown from both sides
+  if(calm()||document.hidden) return;document.querySelectorAll('.party').forEach(e=>e.remove());
+  const c=document.createElement('canvas');c.className='party';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
+  const q=Math.min(window.devicePixelRatio||1,2),w=innerWidth,h=innerHeight,x=c.getContext('2d'),col=[accent(),'#FFB020','#7C5CFF','#12B5A5','#FF8098'],P=[];
+  c.width=w*q;c.height=h*q;x.scale(q,q);
+  for(let i=0;i<(n||110);i++){const r=i%2;P.push({x:r?w+8:-8,y:h*(.62+Math.random()*.2),vx:(r?-1:1)*(w/110+Math.random()*w/38),vy:-(h/70+Math.random()*h/42),a:Math.random()*6,s:Math.random()*.3-.15,c:col[i%5],k:i%6?0:1,z:7+Math.random()*9,d:Math.random()*14})}
+  let t0=null,last=0;
+  const go=t=>{
+    if(!c.isConnected) return;if(t0===null){t0=t;last=t}const f=Math.min(3,(t-last)/16.7);last=t;const age=t-t0;x.clearRect(0,0,w,h);
+    P.forEach(p=>{if((p.d-=f)>0)return;p.x+=p.vx*f;p.y+=p.vy*f;p.vy+=.42*f;p.vx*=Math.pow(.985,f);p.a+=p.s*f;x.save();x.globalAlpha=clamp((2600-age)/600,0,1);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;
+      if(p.k){x.font=(p.z*2.4)+'px serif';x.fillText('♪',0,0)}else{x.beginPath();x.roundRect?x.roundRect(-p.z*.25,-p.z,p.z*.5,p.z*2,p.z*.25):x.rect(-p.z*.25,-p.z,p.z*.5,p.z*2);x.fill()}x.restore()});
+    if(age<2600)requestAnimationFrame(go);else c.remove();
+  };
+  requestAnimationFrame(go);if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
+}
+/* a dance floor in perspective, shared by the landing stage and the stories */
+const hash=(a,b,c)=>{const n=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return n-Math.floor(n)};
+function floorDraw(x,w,h,y0,t,e,rip,acc){
+  const cols=[acc,'#FFB020','#7C5CFF','#12B5A5'],R=7,C=5,beat=t*2.05,st=Math.floor(beat),ph=beat-st,Y=z=>y0+(h-y0)*(1/z-1/8)/(1-1/8),X=(c,z)=>w/2+c*(w*.34)/z;
+  for(let r=0;r<R;r++){
+    const z1=1+r*.62*(1+r*.16),z2=1+(r+1)*.62*(1+(r+1)*.16);
+    for(let c=-C;c<C;c++){
+      const k=hash(c,r,st),on=k>.55-e*.25?1:0;let a=.07+on*(1-ph)*(.25+e*.65);
+      const mx=X(c+.5,(z1+z2)/2),my=(Y(z1)+Y(z2))/2;
+      (rip||[]).forEach(p=>{const d=Math.hypot((mx-p.x)/w,(my-p.y)/h*1.6),q=(t-p.t)*1.1;if(q<1.2&&Math.abs(d-q)<.13)a+=(1.2-q)*.8});
+      x.globalAlpha=clamp(a,0,1);x.fillStyle=cols[Math.floor(hash(r,c,st+9)*4)];x.beginPath();x.moveTo(X(c+.04,z1),Y(z1));x.lineTo(X(c+.96,z1),Y(z1));x.lineTo(X(c+.96,z2),Y(z2));x.lineTo(X(c+.04,z2),Y(z2));x.closePath();x.fill();
+    }
+  }
+  x.globalAlpha=1;
+}
+function beams(x,w,h,t,e,acc){
+  x.save();x.globalCompositeOperation='lighter';
+  [[.15,acc,.7],[.4,'#7C5CFF',1.1],[.62,'#FFB020',.85],[.86,acc,1.25]].forEach((b,i)=>{
+    const px=w*b[0],an=Math.sin(t*b[2]+i*1.9)*.55,L=h*1.05,x2=px+Math.sin(an)*L,y2=Math.cos(an)*L,s=w*.13,g=x.createLinearGradient(px,0,x2,y2);
+    g.addColorStop(0,b[1]);g.addColorStop(1,'transparent');x.globalAlpha=.16+e*.22;x.fillStyle=g;x.beginPath();x.moveTo(px-4,-6);x.lineTo(px+4,-6);x.lineTo(x2+s,y2);x.lineTo(x2-s,y2);x.closePath();x.fill();
+  });
+  x.restore();
+}
+function eqDraw(x,x0,y,w,hh,n,t,e,cols){const bw=w/n;for(let i=0;i<n;i++){const v=.18+.82*Math.abs(Math.sin(t*(2.1+hash(i,1,1)*2.6)+i*1.7))*(.45+e*.55),H=hh*v;x.fillStyle=cols[i%cols.length];x.beginPath();x.roundRect?x.roundRect(x0+i*bw+bw*.18,y-H,bw*.64,H,bw*.32):x.rect(x0+i*bw+bw*.18,y-H,bw*.64,H);x.fill()}}
+
+/* ---------- sound: made here, played only on a tap ---------- */
+let AC=null,beatT=null,beatI=0,beatNext=0;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(_){return null}}
+function hit(k,at){
+  const a=ac();if(!a) return;const t=at||a.currentTime,g=a.createGain();g.connect(a.destination);
+  const noise=(len,type,f,vol,q)=>{const b=a.createBuffer(1,a.sampleRate*len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter();s.buffer=b;fl.type=type;fl.frequency.value=f;fl.Q.value=q||.8;s.connect(fl);fl.connect(g);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.start(t)};
+  if(k==='kick'){const o=a.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(44,t+.14);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.34);o.connect(g);o.start(t);o.stop(t+.36)}
+  else if(k==='clap'){noise(.2,'bandpass',1500,.55,1.1)}
+  else if(k==='hat'){noise(.06,'highpass',8000,.22)}
+  else{const n={bass:55,bass2:65.4,bass3:49}[k]||55,o=a.createOscillator(),fl=a.createBiquadFilter();o.type='sawtooth';o.frequency.value=n;fl.type='lowpass';fl.frequency.setValueAtTime(700,t);fl.frequency.exponentialRampToValueAtTime(120,t+.22);o.connect(fl);fl.connect(g);g.gain.setValueAtTime(.34,t);g.gain.exponentialRampToValueAtTime(.001,t+.26);o.start(t);o.stop(t+.28)}
+}
+function beatStop(){clearInterval(beatT);beatT=null;const b=$('[data-act=beat]');if(b){b.setAttribute('aria-pressed','false');b.classList.remove('on')}}
+function beatStart(){
+  const a=ac();if(!a) return;beatI=0;beatNext=a.currentTime+.06;const s=60/123/4;
+  const seq=()=>{while(beatNext<a.currentTime+.15){const i=beatI%16;if(i%4===0){hit('kick',beatNext);STAGE.hit&&setTimeout(()=>STAGE.hit(.9),(beatNext-a.currentTime)*1000)}if(i%8===4)hit('clap',beatNext);if(i%4===2)hit('hat',beatNext);if([3,6,10,14].includes(i))hit(beatI%64<32?'bass':i===10?'bass3':'bass2',beatNext);beatI++;beatNext+=s}};
+  seq();beatT=setInterval(seq,40);const b=$('[data-act=beat]');if(b){b.setAttribute('aria-pressed','true');b.classList.add('on')}
+}
+
+/* ---------- the landing stage: messages pile up, turn into one link, and the floor lights up ---------- */
+const STAGE={hit:null};
+const CHATS=['אחי מה עם השיר לכניסה?','שלחתי לך בפרטי','רגע, שינינו את השעה','סבתא רוצה ולס','איזה שיר בחרנו לחופה??','תזכיר לי מתי מגיעים','יש לך את הפלייליסט?'];
+const stageHTML=()=>'<div class="stage" id="stage"><canvas aria-hidden="true"></canvas><div class="chats" aria-hidden="true">'+CHATS.map((c,i)=>'<span class="cb c'+i+'">'+c+'</span>').join('')+'</div><div class="onelink" aria-hidden="true"><i></i><i></i><i></i><i></i><b>קישור אחד</b></div>'+
+  '<div class="pads" role="group" aria-label="פדים, לחיצה משמיעה צליל"><button data-act="pad" data-p="kick">קיק</button><button data-act="pad" data-p="clap">קלאפ</button><button data-act="pad" data-p="hat">האט</button><button data-act="pad" data-p="bass">בס</button><button data-act="beat" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pp" d="M8 5v14l11-7z"/><path class="ps" d="M6 6h12v12H6z"/></svg>ביט</button></div></div>';
+function initStage(){
+  const s=$('#stage');if(!s) return;const c=s.querySelector('canvas'),x=c.getContext('2d'),q=Math.min(window.devicePixelRatio||1,2);let w=0,h=0,e=.15,base=.15,rip=[],vis=true,t0=performance.now();
+  const size=()=>{w=s.clientWidth;h=s.clientHeight;c.width=w*q;c.height=h*q};size();
+  const now=()=>(performance.now()-t0)/1000;
+  const draw=t=>{x.setTransform(q,0,0,q,0,0);x.fillStyle='#120E22';x.fillRect(0,0,w,h);const y0=h*.4;beams(x,w,h*.9,t,e,accent());x.globalAlpha=.25+e*.75;eqDraw(x,w*.06,y0+1,w*.88,h*.26,26,t,e,[accent(),'#FFB020','#7C5CFF']);x.globalAlpha=1;floorDraw(x,w,h,y0,t,e,rip,accent())};
+  STAGE.hit=(v,px,py)=>{e=Math.min(1,Math.max(e,v));if(px==null){px=w*(.2+Math.random()*.6);py=h*(.6+Math.random()*.3)}rip=rip.filter(r=>now()-r.t<1.4).concat({x:px,y:py,t:now()})};
+  const done=()=>{s.classList.add('ready');base=.42};
+  if(calm()){done();s.classList.add('still');e=.7;draw(1.3);STAGE.hit=()=>{};return}
+  c.onpointerdown=ev=>{const r=c.getBoundingClientRect();STAGE.hit(.85,ev.clientX-r.left,ev.clientY-r.top)};
+  const loop=()=>{if(!s.isConnected){beatStop();return}if(vis&&!document.hidden){e+=(base-e)*.035;draw(now())}requestAnimationFrame(loop)};
+  let begun=false;
+  if('IntersectionObserver' in window) new IntersectionObserver(a=>{const v=a[a.length-1];vis=v.isIntersecting;if(!vis)beatStop();if(v.intersectionRatio>.4&&!begun){begun=true;intro()}},{threshold:[0,.42]}).observe(s);else intro();
+  window.addEventListener('resize',()=>{if(s.isConnected)size()});requestAnimationFrame(loop);
+  function intro(){ // starts when the stage is actually on screen
+  if(S.stageDone){done();return}S.stageDone=true;
+  const B=[...s.querySelectorAll('.cb')],mid=()=>[w/2,h*.36];
+  B.forEach((b,i)=>b.animate([{opacity:0,transform:'translateY(40px) scale(.7)'},{opacity:1,transform:'none'}],{duration:340,delay:250+i*300,easing:'cubic-bezier(.2,1.5,.4,1)',fill:'both'}));
+  setTimeout(()=>{B.forEach((b,i)=>{const [mx,my]=mid();b.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translate('+(mx-b.offsetLeft-b.offsetWidth/2)+'px,'+(my-b.offsetTop-b.offsetHeight/2)+'px) scale(.12)'}],{duration:480,delay:i*35,easing:'cubic-bezier(.6,-.3,.8,.5)',fill:'forwards'})})},3000);
+  setTimeout(()=>{if(!s.isConnected)return;done();e=1;STAGE.hit(1,w/2,h*.55);setTimeout(()=>STAGE.hit&&STAGE.hit(1),380)},3700);
+  }
+}
+
+/* ---------- the energy wave of the evening ---------- */
+const WAVE=['קבלת פנים','ארוחה','סבב ראשון','סבב שני','סוף הערב'],WDEF=[20,35,75,95,55],LV=['רגוע','זורם','מקפיץ','טירוף'];
+const lvl=v=>LV[clamp(Math.floor(v/25.01),0,3)];
+const okWave=v=>Array.isArray(v)&&v.length===5&&v.every(n=>typeof n==='number'&&n>=0&&n<=100);
+const wx=i=>500-(i+.5)*100,wy=v=>150-v*1.3; // drawn right to left, like the evening is read
+function wavePath(v,close){
+  const p=[[500,wy(v[0])]].concat(v.map((n,i)=>[wx(i),wy(n)]),[[0,wy(v[4])]]);let d='M'+p[0].join(' ');
+  for(let i=0;i<p.length-1;i++){const m=(p[i][0]+p[i+1][0])/2;d+=' C'+m+' '+p[i][1]+' '+m+' '+p[i+1][1]+' '+p[i+1].join(' ')}
+  return close?d+' L0 170 L500 170 Z':d;
+}
+let waveN=0;
+function waveSVG(v,at){const id='wg'+(++waveN);return '<svg viewBox="0 0 500 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF3D6E" stop-opacity=".95"/><stop offset=".55" stop-color="#FFB020" stop-opacity=".75"/><stop offset="1" stop-color="#7C5CFF" stop-opacity=".25"/></linearGradient></defs><path class="wf" d="'+wavePath(v,1)+'" fill="url(#'+id+')"/><path class="wl2" d="'+wavePath(v)+'" fill="none" vector-effect="non-scaling-stroke"/>'+(at!=null?'<path class="wn" d="M'+(500-at*500)+' 0V170" vector-effect="non-scaling-stroke"/>':'')+'</svg>'}
+const waveText=v=>WAVE.map((n,i)=>n+': '+lvl(v[i])).join(', ');
+function waveHTML(d,ro){
+  const set=okWave(d.energy),v=set?d.energy:WDEF;if(ro&&!set) return '';
+  return '<h3>גל הרחבה</h3><p class="sub wsub">'+(ro?'':'ציירו את האנרגיה של הערב. גוררים כל נקודה למעלה או למטה, וה-DJ רואה את זה מולו בעמדה.')+'</p><div class="wave'+(set?' set':'')+'"'+(ro?'':' data-live="1"')+'>'+waveSVG(v)+
+    v.map((n,i)=>'<button type="button" class="wd" role="slider" aria-orientation="vertical" aria-label="'+WAVE[i]+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+n+'" aria-valuetext="'+lvl(n)+'" data-w="'+i+'" style="right:'+(i*20+10)+'%;top:'+(wy(n)/170*100)+'%"'+(ro?' disabled':'')+'></button>').join('')+'</div>'+
+    '<div class="wlab">'+WAVE.map((n,i)=>'<span><b data-wl="'+i+'">'+(set?lvl(v[i]):'')+'</b>'+n+'</span>').join('')+'</div>'+(ro?'':'<button class="btn quiet" data-act="waveclear"'+(set?'':' hidden')+'>לנקות את הגל</button>');
+}
+const waveRO=(v,at)=>'<div class="wave set" role="img" aria-label="גל הרחבה. '+waveText(v)+'">'+waveSVG(v,at)+'</div><div class="wlab" aria-hidden="true">'+WAVE.map((n,i)=>'<span><b>'+lvl(v[i])+'</b>'+n+'</span>').join('')+'</div>';
+function waveSet(i,n){
+  const d=S.ev.data,b=$('.wave');if(!b) return;const v=okWave(d.energy)?d.energy.slice():WDEF.slice();v[i]=Math.round(clamp(n,0,100)/5)*5;
+  const was=okWave(d.energy)&&d.energy[i]===v[i];d.energy=v;b.classList.add('set');b.querySelector('.wf').setAttribute('d',wavePath(v,1));b.querySelector('.wl2').setAttribute('d',wavePath(v));
+  const dot=b.querySelector('[data-w="'+i+'"]');dot.style.top=(wy(v[i])/170*100)+'%';dot.setAttribute('aria-valuenow',v[i]);dot.setAttribute('aria-valuetext',lvl(v[i]));
+  document.querySelectorAll('[data-wl]').forEach(l=>{l.textContent=lvl(v[+l.dataset.wl])});const c=$('[data-act=waveclear]');if(c)c.hidden=false;if(!was)touch();
+}
+let wdrag=null;
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest&&e.target.closest('.wave[data-live]');if(!b) return;const r=b.getBoundingClientRect();
+  wdrag={b,r,i:clamp(Math.floor((r.right-e.clientX)/r.width*5),0,4)};try{b.setPointerCapture(e.pointerId)}catch(_){}
+  b.classList.add('drag');waveSet(wdrag.i,(150-(e.clientY-r.top)/r.height*170)/1.3);e.preventDefault();const dt=b.querySelector('[data-w="'+wdrag.i+'"]');dt&&dt.focus({preventScroll:true});
+});
+document.addEventListener('pointermove',e=>{if(wdrag)waveSet(wdrag.i,(150-(e.clientY-wdrag.r.top)/wdrag.r.height*170)/1.3)});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(wdrag){wdrag.b.classList.remove('drag');wdrag=null}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&studio){closeStudio();render();return}const t=e.target;if(!t.classList||!t.classList.contains('wd'))return;const s={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5}[e.key];if(s){e.preventDefault();waveSet(+t.dataset.w,+t.getAttribute('aria-valuenow')+s)}});
+
+/* four parts, four bars: the logo fills up as the couple moves on */
+function meterHTML(done){const d=S.ev.data,was=S.meter==null?done:S.meter;S.meter=done;return '<span class="meter'+(done===4?' full':'')+(done>was?' up':'')+'" aria-hidden="true">'+[0,1,2,3].map(i=>'<i class="'+(stepDone(d,i)?'on':'')+'"></i>').join('')+'</span>'}
+
+/* ---------- tonight ---------- */
+function tonight(){
+  const n=new Date(),cur=n.getHours()*60+n.getMinutes(),out=[];
+  S.events.forEach(e=>{
+    const d=e.data,k=daysTo(d.date),s=mins(d.start);if(k==null||s==null||k<-1||k>1) return;let en=mins(d.end);if(en==null)en=s+300;if(en<=s)en+=1440;
+    const m=cur-k*1440;if(m>=en) return;out.push({e,k,live:m>=s,at:new Date(d.date+'T'+hhmm(s)),p:clamp((m-s)/(en-s),0,1)});
+  });
+  return out.sort((a,b)=>a.at-b.at)[0];
+}
+function tonightHTML(){
+  const t=tonight();if(!t) return '';const d=t.e.data,q=[d.venue,d.city].filter(Boolean).join(' ');
+  return '<section class="tn8'+(t.live?' live':'')+'"><div class="eqb" aria-hidden="true">'+'<i></i>'.repeat(18)+'</div><span class="k">'+(t.live?'רץ עכשיו':t.k===0?'הערב':'מחר')+'</span><h3 dir="auto">'+esc(d.names||'אירוע')+'</h3><p dir="auto">'+esc([d.type,d.venue,d.start].filter(Boolean).join(', '))+'</p>'+
+    (t.live?'<div class="tp"><i style="width:'+(t.p*100)+'%"></i></div>':'<div class="cd" id="cd" data-at="'+t.at.getTime()+'"><b></b></div>')+
+    '<div class="actions"><button class="btn sm accent" data-act="boothopen" data-id="'+t.e.id+'">פתיחת העמדה</button>'+(q?'<a class="btn sm light" target="_blank" rel="noopener" data-act="waze" href="https://waze.com/ul?q='+encodeURIComponent(q)+'&navigate=yes">ניווט בוויז</a>':'')+'</div></section>';
+}
+setInterval(()=>{const c=$('#cd');if(!c)return;const s=Math.floor((+c.dataset.at-Date.now())/1000);if(s<=0){if(S.view==='list'&&!busyTyping())render();return}const f=n=>String(n).padStart(2,'0');c.firstChild.textContent=f(Math.floor(s/3600))+':'+f(Math.floor(s/60)%60)+':'+f(s%60)},500);
+
+/* ---------- story studio ---------- */
+const STY=[['night','לילה'],['floor','רחבה'],['paper','בהיר']];
+let studio=null;
+const ez=(t,a,d)=>clamp((t-a)/d,0,1),back=u=>u<=0?0:u>=1?1:1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2);
+function starPath(x,cx,cy,r){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x[i?'lineTo':'moveTo'](cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath()}
+function drawStory(x,t,o){ // 1080x1920, safe areas kept for Instagram's own buttons
+  const W=1080,H=1920,acc=accent(),dark=o.sty!=='paper',fg=dark?'#FFFFFF':'#17132B',cue=dark?'#FFB020':acc,e=.55+.45*Math.pow(Math.max(0,Math.cos(t*2.05*Math.PI*2)),6),fl=o.sty==='floor';
+  x.save();x.globalAlpha=1;x.fillStyle=dark?'#0E0B1C':'#F4F3F8';x.fillRect(0,0,W,H);
+  if(fl){beams(x,W,H*.8,t,e*.8,acc);floorDraw(x,W,H,H*.66,t,e,[],acc)}
+  else if(dark){beams(x,W,H*.92,t,e,acc);eqDraw(x,60,H,W-120,300,15,t,e,[acc,'#FFB020','#7C5CFF'])}
+  else{eqDraw(x,0,H,W,360,9,t,e,[acc,'#17132B','#FFB020'])}
+  x.textAlign='center';x.direction='rtl';
+  const slam=(txt,y,a,f,c,dir)=>{const u=ez(t,a,.38);if(!u)return;const k=1+(1-back(u))*.7;x.save();x.globalAlpha=clamp(u*2,0,1);x.translate(540,y);x.scale(k,k);x.font=f;x.fillStyle=c;x.direction=dir||'rtl';x.fillText(txt,0,0);x.restore()};
+  const rise=(txt,y,a,f,c,dir)=>{const u=ez(t,a,.5),k=1-Math.pow(1-u,3);if(!u)return;x.save();x.globalAlpha=k;x.font=f;x.fillStyle=c;x.direction=dir||'rtl';x.fillText(txt,540,y+(1-k)*50);x.restore()};
+  const he=/[א-ת]/.test(o.brand||'')?'rtl':'ltr',Y=fl?{s:360,a:470,b:1010,n:1130,k:1220}:{s:420,a:540,b:1180,n:1310,k:1480};
+  if(o.kind==='review'){
+    for(let i=0;i<5;i++){const cx=540+(i-2)*150;x.fillStyle=dark?'#3A3360':'#DAD6E8';starPath(x,cx,Y.s,62);x.fill();if(i<o.stars){const u=back(ez(t,.3+i*.17,.42));if(u>0){x.save();x.translate(cx,Y.s);x.rotate((1-u)*1.4);x.scale(u,u);x.fillStyle='#FFB020';starPath(x,0,0,66);x.fill();x.restore()}}}
+    let z=99,L;do{x.font='500 '+z+'px "IBM Plex Sans Hebrew", sans-serif';L=wrapText(x,o.text||'',880);z-=3}while(L.length*(z+3)*1.42>Y.b-Y.a&&z>28);z+=3;
+    const lh=z*1.42,y1=Y.a+(Y.b-Y.a-L.length*lh)/2+z;L.forEach((l,i)=>rise(l,y1+i*lh,1.25+i*.13,'500 '+z+'px "IBM Plex Sans Hebrew", sans-serif',fg));
+    const a=1.6+L.length*.13;if(o.name)rise(o.name,Y.n,a,'700 104px Karantina, sans-serif',dark?acc:'#17132B');o.at=a+.3;
+  }else{
+    const s=fl?.8:1;slam('נסגר',fl?480:600,.25,'700 '+270*s+'px Karantina, sans-serif',fg);slam('תאריך',fl?670:835,.6,'700 '+270*s+'px Karantina, sans-serif',fg);
+    slam(o.date,fl?930:1160,1.15,'700 '+320*s+'px Karantina, sans-serif',cue,'ltr');rise([o.type,'רוצים לבדוק תאריך? שלחו הודעה'].filter(Boolean)[0],fl?1040:1290,1.8,'500 58px "IBM Plex Sans Hebrew", sans-serif',fg);if(o.type)rise('רוצים לבדוק תאריך? שלחו הודעה',fl?1115:1370,2.05,'500 44px "IBM Plex Sans Hebrew", sans-serif',dark?'#C9C4DD':'#676082');o.at=2.4;
+  }
+  const u=ez(t,o.at,.5);if(u){x.globalAlpha=u;if(o.img){const k=Math.min(400/o.img.width,150/o.img.height);x.drawImage(o.img,540-o.img.width*k/2,Y.k-110,o.img.width*k,o.img.height*k)}else{x.font='700 84px Karantina, sans-serif';x.fillStyle=fg;x.direction=he;x.fillText(o.brand||'',540,Y.k)}}
+  x.restore();
+}
+const VTYPE=()=>typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream?'':['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/mp4'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(_){return false}})||'';
+async function openStudio(kind,ev){
+  const d=ev.data,r=ev.review,b=S.dj;if(kind==='booked'&&!isISO(d.date)){toast('חסר תאריך לאירוע');return}if(kind==='review'&&!r) return;
+  try{await document.fonts.load('700 120px Karantina');await document.fonts.load('500 56px "IBM Plex Sans Hebrew"')}catch(_){}
+  const o={kind,sty:ls.get('sty')||'night',brand:b.brand_name||'',stars:r?r.stars:0,text:r?r.text:'',name:r?r.name:'',type:d.type&&d.type!=='אחר'?d.type:'',date:(d.date||'').split('-').reverse().map((p,i)=>i===2?p.slice(2):p).join('.')};
+  if(b.logo) await new Promise(res=>{const im=new Image();im.onload=()=>{o.img=im;res()};im.onerror=res;im.src=b.logo});
+  closeStudio();const el=document.createElement('div');el.className='studio';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','עיצוב סטורי');
+  el.innerHTML='<div class="sin"><div class="sh"><strong>הסטורי שלך</strong><button class="btn sm" data-act="stclose">סגירה</button></div><canvas width="540" height="960" role="img" aria-label="תצוגה מקדימה של הסטורי"></canvas><div class="chips">'+STY.map(s=>'<button class="chip'+(s[0]===o.sty?' on':'')+'" data-act="ststyle" data-v="'+s[0]+'" aria-pressed="'+(s[0]===o.sty)+'">'+s[1]+'</button>').join('')+'</div><div class="actions sb">'+(VTYPE()?'<button class="btn accent" data-act="stvideo">סרטון מונפש</button>':'')+'<button class="btn light" data-act="stimage">תמונה</button></div><p class="fine">'+(VTYPE()?'את המוזיקה מוסיפים באינסטגרם.':'הדפדפן הזה יודע להוריד תמונה. סרטון זמין בכרום עדכני ובאייפון.')+'</p></div>';
+  app.appendChild(el);studio={el,o,t0:performance.now(),rec:false};el.querySelector('[data-act=stclose]').focus();
+  const x=el.querySelector('canvas').getContext('2d');x.scale(.5,.5);if(calm()){drawStory(x,9,o);studio.still=x;return}
+  const loop=()=>{if(!studio||studio.el!==el||!el.isConnected)return;if(!document.hidden)drawStory(x,((performance.now()-studio.t0)/1000)%7,o);requestAnimationFrame(loop)};loop();
+}
+function closeStudio(){if(studio){studio.el.remove();studio=null}}
+function studioImage(){const c=document.createElement('canvas');c.width=1080;c.height=1920;drawStory(c.getContext('2d'),6.1,studio.o);shareCanvas(c,studio.o.kind==='review'?'review-story.png':'booked-story.png')}
+function studioVideo(btn){
+  if(studio.rec) return;const st=studio;
+  if(st.file){shareFile(st.file);return}
+  const c=document.createElement('canvas');c.width=720;c.height=1280;const x=c.getContext('2d');x.scale(2/3,2/3);drawStory(x,0,st.o);
+  let rec;const parts=[];try{rec=new MediaRecorder(c.captureStream(30),{mimeType:VTYPE(),videoBitsPerSecond:9e6})}catch(_){toast('הדפדפן לא הצליח להכין סרטון. אפשר להוריד תמונה');return}
+  st.rec=true;btn.disabled=true;const t0=performance.now(),D=6.4;rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+  rec.onstop=()=>{st.rec=false;if(studio!==st)return;btn.disabled=false;const f=new File([new Blob(parts,{type:'video/mp4'})],st.o.kind==='review'?'review-story.mp4':'booked-story.mp4',{type:'video/mp4'});if(f.size<2000){btn.textContent='סרטון מונפש';toast('הסרטון לא נוצר. נסו שוב או הורידו תמונה');return}st.file=f;btn.textContent=navigator.canShare&&navigator.canShare({files:[f]})?'הסרטון מוכן, לשיתוף':'הסרטון מוכן, להורדה'};
+  rec.start(500);const go=()=>{const t=(performance.now()-t0)/1000;drawStory(x,t,st.o);btn.textContent='מכינים… '+Math.max(1,Math.ceil(D-t));if(t<D&&studio===st)requestAnimationFrame(go);else rec.stop()};go();
+}
+async function shareFile(f){if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+
 /* ---------- render ---------- */
 function render(){
   clearInterval(boothTimer);S.stale=false;stopSong();
   if(S.mode==='admin'&&S.view!=='home'&&/^#k=/.test(location.hash)) homeUrl(false);
+  if(studio) return; // the story editor is open, redraw after it closes
   drawScreen();sbxBar();netBar();
 }
 function drawScreen(){
-  if(S.mode==='landing'){renderLanding();return tabs('home')}
+  if(S.mode==='landing'){renderLanding();initStage();return tabs('home')}
   if(S.mode==='contract') return renderContract();
   if(S.mode==='review') return renderReview();
   if(S.mode==='profile'){renderProfile();return tabs('djs')}
@@ -774,6 +1021,8 @@ function drawScreen(){
   if(S.view==='new'){renderNew();return tabs('events')}
   if(S.view==='home'){renderHome();return tabs('settings')}
   S.view='list';renderList();tabs('events');
+  const won=S.events.filter(e=>e.contract&&e.contract.signed&&fresh(e.contract.signed.at,3)&&!ls.get('cel_ct_'+e.id)); // a deal was closed since the last visit
+  if(won.length&&!document.hidden){won.forEach(e=>ls.set('cel_ct_'+e.id,'1'));setTimeout(()=>{if(S.view!=='list')return;party();toast(won.length===1?'סגרנו אירוע! החוזה של '+(won[0].data.names||'הלקוח')+' נחתם':'סגרנו '+won.length+' אירועים! החוזים נחתמו')},350)}
 }
 function sbxBar(){
   if(!SBX) return;let b=$('#sbx');
@@ -810,7 +1059,7 @@ function renderLanding(){
   app.innerHTML='<div class="wrap land"><div class="top lnav">'+brandHTML({brand_name:'סגרנו אירוע'})+'<a class="btn sm ghost" href="#login" data-act="gologin">כניסה</a></div><div class="hero">'+
   (S.badKey?'<p class="warn">קישור הניהול הזה כבר לא פעיל. אם החלפתם אותו, הדביקו את החדש <a href="#login">כאן</a>.</p>':'')+
   '<h1><span>פחות וואטסאפ.</span> <span>יותר רחבה.</span></h1><p>שולחים ללקוח קישור אחד. הוא חותם על החוזה, ממלא לבד את הפרטים והשירים, ואתם מגיעים עם לו"ז שרץ מולכם בעמדה.</p>'+
-  '<div class="lcta"><a class="btn accent" href="#join">אני רוצה מקום</a><a class="btn ghost" href="'+home+'?try">לנסות את הניהול עכשיו</a></div><p class="hint">הניסיון פתוח, בלי הרשמה ובלי פרטים.</p></div>'+
+  '<div class="lcta"><a class="btn accent" href="#join">אני רוצה מקום</a><a class="btn ghost" href="'+home+'?try">לנסות את הניהול עכשיו</a></div><p class="hint">הניסיון פתוח, בלי הרשמה ובלי פרטים.</p></div>'+stageHTML()+'<p class="stcap">כל זה, במקום שיחת וואטסאפ שלא נגמרת. נסו את הפדים.</p>'+
   '<div class="lv"><video class="lvid" controls playsinline preload="none" poster="demo-poster.jpg" src="demo.mp4"></video><button class="lplay" data-act="playdemo" aria-label="ניגון סרטון הדמו"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>'+
   '<section class="lsign" id="sign"><h2>סוגרים עם חתימה, לא עם "סגור אחי"</h2><p>שולחים חוזה בקישור, הלקוח קורא וחותם עם האצבע, ואצלכם מופיע "חתום ✓" עם השם והשעה.</p>'+
   '<ul><li>תבנית מוכנה שמתמלאת לבד בשם, תאריך, מקום ומחיר, או הנוסח שלכם</li><li>רואים הכל לפני ששולחים</li><li>אחרי החתימה החוזה ננעל, ויש PDF לשני הצדדים</li></ul>'+
@@ -820,7 +1069,8 @@ function renderLanding(){
   li('יודעים מי מחכה לכם','מי עוד לא פתח את הטופס, מה חסר ואיזה חוזה לא נחתם. תזכורת יוצאת בלחיצה על וואטסאפ.')+
   li('אף שיר חובה לא נשכח','בעמדה מסמנים מה כבר נוגן, ורואים כמה שירי חובה נשארו ובעוד כמה דקות הסעיף הבא.')+
   li('חובה לנגן, לא לנגן','חיפוש שירים אמיתי, רשימת חובה, רשימת אסור, ושיר לכל רגע: כניסה, חופה, ריקוד ראשון. הכל כתוב, נגמר ה"אמרתי לך".')+
-  li('דירוג שהופך לסטורי','אחרי האירוע הלקוח מדרג בלחיצה, ואתם מורידים תמונה מוכנה לסטורי עם המותג שלכם.')+
+  li('גל הרחבה','הלקוח מצייר עם האצבע את האנרגיה של הערב, מקבלת הפנים ועד השיר האחרון. הגל מופיע מולכם בעמדה.')+
+  li('דירוג שהופך לסטורי מונפש','אחרי האירוע הלקוח מדרג בלחיצה, ואתם מורידים סרטון או תמונה לסטורי עם המותג שלכם.')+
   li('המותג שלכם, לא שלנו','הלוגו, השם והצבע שלכם על הטופס, על החוזה, על ה-PDF ועל הסטורי.')+
   '</section>'+
   '<section class="lsec ltry" id="try"><h2>תרגישו את זה לבד</h2>'+
@@ -920,7 +1170,7 @@ function renderList(){
   app.innerHTML='<div class="wrap wide"><div class="top">'+brandHTML(S.dj)+'</div>'+
   (S.offline?'<div class="banner soft">אין חיבור כרגע. מוצגים הנתונים מהסנכרון האחרון (<span class="ltr">'+(age.toDateString()===new Date().toDateString()?'':fmtDT(age.toISOString()).slice(0,10)+' ')+clock(S.syncedAt)+'</span>).</div>':'')+
   '<div class="headrow lh"><h2>האירועים שלי</h2><button class="btn accent" data-act="new">אירוע חדש</button></div>'+
-  attentionHTML()+
+  tonightHTML()+attentionHTML()+
   (evs.length?'':'<p class="empty first">עדיין אין אירועים. פותחים את האירוע הראשון, שולחים ללקוח את הקישור, והפרטים יתמלאו כאן.</p>')+
   (evs.length?'':howHTML())+
   (up.length?'<h3>אירועים קרובים</h3>'+up.map(row).join(''):'')+(past.length?'<h3>אירועים שעברו</h3>'+(S.pastAll?past:past.slice(0,8)).map(row).join('')+(past.length>8&&!S.pastAll?'<button class="btn quiet" data-act="pastall">כל האירועים שעברו ('+past.length+')</button>':''):'')+
@@ -949,7 +1199,7 @@ function renderReviews(){
   (ask.length?'<h3>אפשר לבקש ביקורת</h3>'+ask.slice(0,6).map(e=>'<div class="ai"><span class="at"><strong dir="auto">'+esc(e.data.names||'אירוע ללא שם')+'</strong><span>'+esc(e.data.type||'אירוע')+', '+inDays(daysTo(e.data.date))+'</span></span><a class="btn sm wa" target="_blank" rel="noopener" data-act="nudge" data-id="'+e.id+'" data-k="ask" href="'+esc(waLink(e.data.contact_phone,waText('ask',e)))+'">וואטסאפ</a></div>').join(''):'')+
   got.map(e=>'<div class="revbox'+(fr.has(e.id)?' new':'')+'">'+(fr.has(e.id)?'<span class="st sub">חדשה</span>':'')+'<div class="s">'+starsHTML(e.review.stars)+'</div>'+(e.review.text?'<p dir="auto">'+esc(e.review.text)+'</p>':'')+'<small dir="auto">'+esc([e.review.name,e.data.type,fmtDate(e.data.date)].filter(Boolean).join(', '))+'</small>'+
     '<label class="sw"><input type="checkbox" data-act="revpub" data-id="'+e.id+'"'+(e.review_public?' checked':'')+'><span>להציג בדף הציבורי שלי</span></label>'+
-    '<div class="actions"><button class="btn sm accent" data-act="story" data-id="'+e.id+'">תמונה לסטורי</button><button class="btn sm ghost" data-act="copyreview" data-id="'+e.id+'">העתקת הטקסט</button><button class="btn sm ghost" data-act="open" data-id="'+e.id+'" data-step="5">לאירוע</button></div></div>').join('')+'</div>';
+    '<div class="actions"><button class="btn sm accent" data-act="story" data-id="'+e.id+'">סטורי מונפש</button><button class="btn sm ghost" data-act="copyreview" data-id="'+e.id+'">העתקת הטקסט</button><button class="btn sm ghost" data-act="open" data-id="'+e.id+'" data-step="5">לאירוע</button></div></div>').join('')+'</div>';
   got.forEach(e=>ls.set('seen_rv_'+e.id,'1'));
 }
 /* ---------- keeping the way back in ---------- */
@@ -1040,8 +1290,9 @@ function renderEditor(){
     if(S.demo) h+='<div class="banner soft">זה אירוע לדוגמה. אפשר לשחק עם הטופס בחופשיות, השינויים לא נשמרים.</div>';
     if(ro) h+='<div class="banner">הטופס ננעל לקראת האירוע. לשינויים של הרגע האחרון דברו ישירות עם ה-DJ.'+(S.unsaved?' <strong>השינויים האחרונים שלכם לא הגיעו אליו.</strong>':'')+(S.brand.phone?'<div class="actions"><a class="btn sm light" target="_blank" rel="noopener" href="https://wa.me/'+waPhone(S.brand.phone)+'?text='+encodeURIComponent('היי, הטופס של האירוע'+(d.names?' של '+d.names:'')+' ננעל ויש לי עוד עדכון. אפשר לפתוח אותו?')+'">וואטסאפ ל-DJ</a></div>':'')+'</div>';
     else{const dl=deadline(d),done=[0,1,2,3].filter(i=>stepDone(d,i)).length;
-      if(dl&&dl.days>=0) h+='<div class="banner soft">'+(dl.days===0?'היום היום האחרון לעדכן את הפרטים.':dl.days===1?'נשאר יום אחד לעדכן, עד <span class="ltr">'+dl.label+'</span>.':'אפשר לעדכן עוד '+dl.days+' ימים, עד <span class="ltr">'+dl.label+'</span>.')+' מילאתם '+done+' מתוך 4 חלקים.</div>';
-      else if(done>0&&done<4) h+='<div class="banner soft">מילאתם '+done+' מתוך 4 חלקים.</div>';}
+      const mt=meterHTML(done);
+      if(dl&&dl.days>=0) h+='<div class="banner soft mt">'+mt+'<span>'+(dl.days===0?'היום היום האחרון לעדכן את הפרטים.':dl.days===1?'נשאר יום אחד לעדכן, עד <span class="ltr">'+dl.label+'</span>.':'אפשר לעדכן עוד '+dl.days+' ימים, עד <span class="ltr">'+dl.label+'</span>.')+' מילאתם '+done+' מתוך 4 חלקים.</span></div>';
+      else if(done>0) h+='<div class="banner soft mt">'+mt+'<span>'+(done===4?'כל ארבעת החלקים מלאים.':'מילאתם '+done+' מתוך 4 חלקים.')+'</span></div>';}
   }
   h+=stepsHTML(names);
   const f=(k,label,type,extra)=>'<div class="field"><label for="f_'+k+'">'+label+'</label><input type="'+(type||'text')+'" id="f_'+k+'" data-k="'+k+'" value="'+esc(d[k]==null?'':d[k])+'"'+(extra||'')+dis+'></div>';
@@ -1061,7 +1312,7 @@ function renderEditor(){
     const ms=MOMENTS[d.type]||MOMENTS['אחר'];
     h+='<h2>מוזיקה</h2><p class="sub">מה גורם לכם לקום לרקוד? אפשר לבחור כמה שרוצים.</p>'+
     '<div class="chips">'+GENRES.map(g=>'<button class="chip'+(d.genres.includes(g)?' on':'')+'" data-act="genre" data-v="'+esc(g)+'" aria-pressed="'+d.genres.includes(g)+'"'+dis+'>'+g+'</button>').join('')+'</div>'+
-    '<div class="field" style="margin-top:22px"><label for="f_vibe">איך אתם מדמיינים את הרחבה?</label><textarea id="f_vibe" data-k="vibe" dir="auto" placeholder="למשל: מתחילים רגוע בקבלת פנים, מזרחית חזקה בסבב הראשון, ובסוף טכנו לחברים"'+dis+'>'+esc(d.vibe||'')+'</textarea></div>'+
+    waveHTML(d,ro)+'<div class="field" style="margin-top:22px"><label for="f_vibe">איך אתם מדמיינים את הרחבה?</label><textarea id="f_vibe" data-k="vibe" dir="auto" placeholder="למשל: מתחילים רגוע בקבלת פנים, מזרחית חזקה בסבב הראשון, ובסוף טכנו לחברים"'+dis+'>'+esc(d.vibe||'')+'</textarea></div>'+
     '<h3>שירים לרגעים מיוחדים</h3>'+ms.concat(Object.keys(d.moments).filter(k=>d.moments[k]&&!ms.includes(k))).map(m=>'<div class="field"><label>'+esc(m)+'</label><input type="text" dir="auto" data-m="'+esc(m)+'" value="'+esc(d.moments[m]||'')+'" placeholder="שם השיר והאמן"'+dis+'></div>').join('');
   }
   if(S.step===2){
@@ -1084,7 +1335,7 @@ function renderEditor(){
     const row=(k,v)=>'<div><dt>'+k+'</dt><dd dir="auto">'+(v?esc(v):'<span class="none">לא מולא</span>')+'</dd></div>';
     h+=(admin?'':doneCard(d,ro))+'<h2>סיכום</h2><p class="sub">'+(admin?'כל מה שמולא עד עכשיו.':'זה מה שה-DJ מקבל.')+' לתיקון, לוחצים על "עריכה" ליד כל חלק.</p>'+
     '<div class="recap"><div class="rh"><h3>האירוע</h3><button class="btn quiet" data-act="step" data-i="0">עריכה</button></div><dl>'+row('שמות',d.names)+row('סוג',d.type)+row('תאריך',fmtDate(d.date))+row('שעות',[d.start,d.end].filter(Boolean).join(' עד '))+row('מקום',[d.venue,d.city].filter(Boolean).join(', '))+(d.guests?row('מוזמנים',d.guests):'')+(d.pron?row('הגייה',d.pron):'')+row('איש קשר',[d.contact_name,d.contact_phone].filter(Boolean).join(' '))+'</dl></div>'+
-    '<div class="recap"><div class="rh"><h3>סגנון</h3><button class="btn quiet" data-act="step" data-i="1">עריכה</button></div>'+(d.genres.length?'<p dir="auto">'+esc(d.genres.join(', '))+'</p>':'<p class="none">לא מולא</p>')+(d.vibe?'<p dir="auto" class="pre">'+esc(d.vibe)+'</p>':'')+'</div>'+
+    '<div class="recap"><div class="rh"><h3>סגנון</h3><button class="btn quiet" data-act="step" data-i="1">עריכה</button></div>'+(d.genres.length?'<p dir="auto">'+esc(d.genres.join(', '))+'</p>':'<p class="none">לא מולא</p>')+(d.vibe?'<p dir="auto" class="pre">'+esc(d.vibe)+'</p>':'')+(okWave(d.energy)?waveRO(d.energy):'')+'</div>'+
     '<div class="recap"><div class="rh"><h3>שירים</h3><button class="btn quiet" data-act="step" data-i="2">עריכה</button></div>'+(okUrl(fixUrl(d.playlist))?'<p><a target="_blank" rel="noopener" href="'+esc(fixUrl(d.playlist))+'">הפלייליסט שצירפתם</a></p>':'')+'<h4>חובה לנגן ('+d.must.length+')</h4>'+sl(d.must)+'<h4>נחמד שיהיה ('+d.nice.length+')</h4>'+sl(d.nice)+'<h4>לא לנגן ('+d.no.length+')</h4>'+sl(d.no)+
     (mo.length?'<h4>שירים לרגעים מיוחדים</h4><ul>'+mo.map(([k,v])=>'<li><span dir="auto">'+esc(k)+': '+esc(typeof v==='string'?v:v.t+(v.a?', '+v.a:''))+'</span></li>').join('')+'</ul>':'')+'</div>'+
     '<div class="recap"><div class="rh"><h3>ציר זמן</h3><button class="btn quiet" data-act="step" data-i="3">עריכה</button></div>'+(d.timeline.length?'<ul>'+d.timeline.map(r=>'<li><b class="ltr">'+esc(r.time||'--:--')+'</b> <span dir="auto">'+esc(r.title||'')+'</span></li>').join('')+'</ul>':'<p class="none">לא מולא</p>')+'</div>'+
@@ -1103,7 +1354,7 @@ function renderEditor(){
     '<div class="field"><label for="f_djn">הערות פרטיות</label><textarea id="f_djn" data-ev="dj_notes" dir="auto" placeholder="ציוד, תשלום, אנשי קשר במקום. הלקוח לא רואה את זה.">'+esc(e.dj_notes||'')+'</textarea></div>'+
     contractBox(e)+
     '<h3>תזכורות וסטורי</h3>'+(e.is_locked?'<p class="hint">הטופס נעול ללקוח. כדי שיוכל להשלים פרטים, מבטלים את הנעילה למעלה.</p>':'')+calHTML()+'<div class="actions"><button class="btn ghost" data-act="remind">תזכורת בוואטסאפ ללקוח</button><button class="btn ghost" data-act="booked">סטורי "נסגר תאריך"</button></div><p class="sub">הסטורי מציג רק את התאריך וסוג האירוע, בלי שם הלקוח.</p>'+
-    '<h3>דירוג ותגובה</h3>'+(e.review?'<div class="revbox"><div class="s">'+'★'.repeat(e.review.stars)+'</div><p dir="auto">'+esc(e.review.text||'')+'</p><small dir="auto">'+esc(e.review.name||'')+'</small></div><div class="actions"><button class="btn accent" data-act="story">תמונה לסטורי</button><button class="btn ghost" data-act="copyreview">העתקת התגובה</button></div>':'<p class="sub">אחרי האירוע שלחו ללקוח בקשה לדרג. התגובה תופיע כאן, מוכנה לשיתוף בסטורי.</p>')+
+    '<h3>דירוג ותגובה</h3>'+(e.review?'<div class="revbox"><div class="s">'+'★'.repeat(e.review.stars)+'</div><p dir="auto">'+esc(e.review.text||'')+'</p><small dir="auto">'+esc(e.review.name||'')+'</small></div><div class="actions"><button class="btn accent" data-act="story">סטורי מונפש</button><button class="btn ghost" data-act="copyreview">העתקת התגובה</button></div>':'<p class="sub">אחרי האירוע שלחו ללקוח בקשה לדרג. התגובה תופיע כאן, מוכנה לשיתוף בסטורי.</p>')+
     (e.review?'<label class="sw"><input type="checkbox" data-act="revpub"'+(e.review_public?' checked':'')+'><span>להציג בדף הביקורות הציבורי</span></label>':'')+
     '<div class="actions"><button class="btn ghost" data-act="askreview">בקשת דירוג בוואטסאפ</button><button class="btn quiet" data-act="copyreviewlink">העתקת קישור לדירוג</button></div>'+
     '<h3>מחיקה</h3><div class="actions"><button class="btn danger" data-act="del">מחיקת האירוע</button></div>';
@@ -1112,6 +1363,7 @@ function renderEditor(){
   const waiting=!admin&&S.step===4&&!ro&&!(S.demo?S.demoSent:d.submitted);
   h+='</div><div class="nav"><div class="in">'+(S.step>0?'<button class="btn ghost" data-act="prev">הקודם</button>':'')+(waiting?'<button class="btn accent" data-act="submit">שליחה ל-DJ</button>':'')+(S.step<names.length-1?'<button class="btn" data-act="next">'+(S.step===0&&!admin?'ממשיכים למוזיקה':'הבא: '+names[S.step+1])+'</button>':'')+'</div></div>';
   app.innerHTML=h;setSave(S.save);dateHint();
+  if(S.slide){$('.wrap').classList.add(S.slide>0?'sn':'sp');S.slide=0}
 }
 const plHint=v=>{const u=fixUrl(v);return !u?'':okUrl(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">פתיחת הפלייליסט</a>':'<span class="bad">זה לא נראה כמו קישור. מעתיקים את הקישור מכפתור השיתוף באפליקציה ומדביקים כאן.</span>'};
 function doneCard(d,ro){ // what the couple sees after sending
@@ -1126,7 +1378,7 @@ function doneCard(d,ro){ // what the couple sees after sending
 function songBlock(k,title,hint,ro){
   const d=S.ev.data,res=S.results[k]||[],q=S.q[k]||'';
   return '<h3>'+title+'</h3>'+(ro?'':'<div class="field" style="margin-bottom:0"><input type="search" dir="auto" data-song="'+k+'" value="'+esc(q)+'" placeholder="'+hint+'" aria-label="'+title+'" autocomplete="off" enterkeyhint="done"><div data-res="'+k+'">'+resHTML(k)+'</div></div>')+
-  '<ul class="songlist'+(k==='no'?' no-list':'')+'">'+d[k].map(s=>'<li>'+(okArt(s.art)?'<img src="'+esc(s.art)+'" alt="" loading="lazy">':'')+'<span><span class="t" dir="auto">'+esc(s.t)+'</span>'+(s.a?'<span class="a" dir="auto">'+esc(s.a)+'</span>':'')+'</span>'+(ro?'':'<button class="x" data-act="songdel" data-k="'+k+'" data-s="'+esc(songKey(s))+'" aria-label="הסרה">×</button>')+'</li>').join('')+'</ul>'+
+  '<ul class="songlist'+(k==='no'?' no-list':'')+'">'+d[k].map(s=>'<li'+(S.added===k+'|'+songKey(s)?' class="inn"':'')+'>'+(okArt(s.art)?'<img src="'+esc(s.art)+'" alt="" loading="lazy">':'')+'<span><span class="t" dir="auto">'+esc(s.t)+'</span>'+(s.a?'<span class="a" dir="auto">'+esc(s.a)+'</span>':'')+'</span>'+(ro?'':'<button class="x" data-act="songdel" data-k="'+k+'" data-s="'+esc(songKey(s))+'" aria-label="הסרה">×</button>')+'</li>').join('')+'</ul>'+
   (d[k].length?'':'<p class="hint" style="color:var(--muted);font-size:14px">הרשימה ריקה כרגע.</p>');
 }
 function resHTML(k){
@@ -1158,7 +1410,7 @@ function addSong(k,s){
   const d=S.ev.data;let to=k;
   if(k==='must'&&d.must.length>=MUST_MAX){to='nice';toast('רשימת החובה מלאה ('+MUST_MAX+'). הוספנו ל"נחמד שיהיה"')}
   if(!d[to].some(x=>songKey(x)===songKey(s))) d[to].push(s.art?{t:s.t,a:s.a,art:s.art}:{t:s.t,a:s.a||''});
-  S.q[k]='';S.results[k]=[];touch();render();
+  S.q[k]='';S.results[k]=[];S.added=to+'|'+songKey(s);touch();render();S.added=null;
   const i=document.querySelector('[data-song="'+k+'"]');if(i)i.focus();
 }
 
@@ -1205,44 +1457,8 @@ function shareCanvas(c,name){
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
   },'image/png');
 }
-async function bookedStory(){
-  const d=S.ev.data,b=S.dj,acc=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#FF3D6E';
-  if(!d.date){toast('חסר תאריך לאירוע');return}
-  try{await document.fonts.load('700 120px Karantina');await document.fonts.load('500 56px "IBM Plex Sans Hebrew"')}catch(_){ }
-  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
-  x.fillStyle='#0A0A0B';x.fillRect(0,0,1080,1920);
-  const g=x.createRadialGradient(200,260,0,200,260,900);g.addColorStop(0,acc+'66');g.addColorStop(1,'#0A0A0B00');x.fillStyle=g;x.fillRect(0,0,1080,1920);
-  x.textAlign='center';x.direction='rtl';x.fillStyle='#FFFFFF';
-  x.font='700 250px Karantina, sans-serif';x.fillText('נסגר',540,640);x.fillText('תאריך',540,860);
-  const p=d.date.split('-');x.direction='ltr';x.fillStyle='#FFB020';x.font='700 300px Karantina, sans-serif';x.fillText(p[2]+'.'+p[1]+'.'+p[0].slice(2),540,1200);
-  x.direction='rtl';x.fillStyle='#FFFFFF';x.font='500 60px "IBM Plex Sans Hebrew", sans-serif';if(d.type&&d.type!=='אחר')x.fillText(d.type,540,1320);
-  x.fillStyle='#C9C4DD';x.font='500 46px "IBM Plex Sans Hebrew", sans-serif';x.fillText('רוצים לבדוק תאריך? שלחו הודעה',540,1500);
-  x.fillStyle='#FFFFFF';x.font='700 84px Karantina, sans-serif';x.direction='ltr';
-  if(b.logo){await new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(360/im.width,150/im.height);x.drawImage(im,540-im.width*k/2,1640,im.width*k,im.height*k);res()};im.onerror=res;im.src=b.logo})}
-  else{x.direction=/[א-ת]/.test(b.brand_name||'')?'rtl':'ltr';x.fillText(b.brand_name||'',540,1740)}
-  shareCanvas(c,'booked-story.png');
-}
-async function storyImage(ev){
-  const r=ev.review,b=S.dj;if(!r) return;
-  try{await document.fonts.load('700 120px Karantina');await document.fonts.load('500 56px "IBM Plex Sans Hebrew"')}catch(_){ }
-  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
-  x.fillStyle='#17132B';x.fillRect(0,0,1080,1920);
-  x.textAlign='center';x.direction='rtl';
-  x.font='120px serif';x.direction='ltr';
-  x.fillStyle='#3A3360';x.fillText('★★★★★',540,470);
-  x.fillStyle='#FFB020';const fw=x.measureText('★★★★★').width;
-  x.textAlign='left';x.fillText('★'.repeat(r.stars),540-fw/2,470);x.textAlign='center';
-  x.direction='rtl';x.fillStyle='#FFFFFF';
-  let size=64,lines;
-  do{x.font='500 '+size+'px "IBM Plex Sans Hebrew", sans-serif';lines=wrapText(x,r.text||'',860);size-=4}while(lines.length*(size+4)*1.45>820&&size>30);
-  const lh=(size+4)*1.45;let y=640+(820-lines.length*lh)/2;
-  lines.forEach(l=>{x.fillText(l,540,y);y+=lh});
-  if(r.name){x.font='700 96px Karantina, sans-serif';x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#FF3D6E';x.fillText(r.name,540,1560)}
-  x.fillStyle='#A9A2C9';x.font='700 72px Karantina, sans-serif';x.direction=/[א-ת]/.test(b.brand_name||'')?'rtl':'ltr';
-  if(b.logo){await new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(360/im.width,150/im.height);x.drawImage(im,540-im.width*k/2,1680,im.width*k,im.height*k);res()};im.onerror=res;im.src=b.logo})}
-  else x.fillText(b.brand_name||'',540,1770);
-  shareCanvas(c,'review-story.png');
-}
+
+
 
 
 /* ---------- contract ---------- */
@@ -1271,7 +1487,7 @@ function renderContract(){
   const c=S.ct,k=c.contract,sg=k.signed,b=S.brand;
   let h='<div class="wrap"><div class="hero">'+brandHTML(b)+'<h1>הסכם הזמנה</h1>'+(sg?'':'<p>קראו את ההסכם, מלאו שם מלא וחתמו. אחרי החתימה ההסכם ננעל ואי אפשר לשנות אותו.</p>')+'</div>'+
   (c.is_demo?'<div class="banner soft">זה הסכם לדוגמה. החתימה לא נשמרת ואין לה שום תוקף.</div>':'')+
-  (sg?'<div class="banner okb"><strong>ההסכם נחתם ✓</strong><span>'+esc(sg.name)+', <span class="ltr">'+fmtDT(sg.at)+'</span></span></div>':'')+
+  (sg?'<div class="banner okb"><strong>ההסכם נחתם ✓</strong><span>'+esc(sg.name)+', <span class="ltr">'+fmtDT(sg.at)+'</span></span><i class="stamp" aria-hidden="true">נחתם</i></div>':'')+
   (sg?signedNext(b,c):'')+contractBody();
   if(sg){
     h+='<div class="recap"><h3>חתימה</h3><dl><div><dt>שם מלא</dt><dd dir="auto">'+esc(sg.name)+'</dd></div><div><dt>מועד החתימה</dt><dd class="ltr">'+fmtDT(sg.at)+'</dd></div></dl><img class="sigimg" alt="חתימת הלקוח" src="'+esc(sg.sig)+'"></div>'+
@@ -1385,12 +1601,13 @@ function boothNow(d,rows){ // minutes since midnight of the event date, and whic
 }
 const played=e=>new Set(jget('played_'+e.id)||[]);
 function renderBooth(){
+  document.querySelectorAll('.party').forEach(e=>e.remove());
   const e=S.ev,d=e.data,rows=d.timeline.slice().sort((a,b)=>tlKey(a.time,d.start)-tlKey(b.time,d.start)),ms=Object.entries(d.moments).filter(x=>x[1]),old=$('.booth'),y=old?old.scrollTop:null,pl=played(e),ph=waPhone(d.contact_phone);
   const song=(s,k)=>'<li><button class="pl'+(pl.has(songKey(s))?' on':'')+'" data-act="played" data-s="'+esc(songKey(s))+'" aria-pressed="'+pl.has(songKey(s))+'"><span class="bx" aria-hidden="true"></span><span><span dir="auto">'+esc(s.t)+'</span>'+(s.a?'<small dir="auto">'+esc(s.a)+'</small>':'')+'</span></button></li>';
   app.innerHTML='<div class="booth"><div class="bh"><div><div class="bn" dir="auto">'+esc(d.names||'אירוע')+'</div>'+(d.pron?'<div class="bm" dir="auto">הגייה: '+esc(d.pron)+'</div>':'')+'<div class="bm">'+esc([d.type,d.venue,d.guests?d.guests+' מוזמנים':''].filter(Boolean).join(', '))+'</div><div class="bm" id="b_sync"></div></div>'+
-    '<div class="bc"><div class="clock" id="b_clock"></div><div class="actions">'+(ph&&!SBX?'<a class="btn sm" href="tel:+'+ph+'"><span>להתקשר'+(d.contact_name?' ל<bdi>'+esc(d.contact_name.trim().split(/\s+/)[0])+'</bdi>':'')+'</span></a>':'')+'<button class="btn sm" data-act="boothexit">יציאה</button></div></div></div>'+
+    '<div class="bc"><div class="clock" id="b_clock"></div><div class="actions">'+(ph&&!SBX?'<a class="btn sm" href="tel:+'+ph+'"><span>להתקשר'+(d.contact_name?' ל<bdi>'+esc(d.contact_name.trim().split(/\s+/)[0])+'</bdi>':'')+'</span></a>':'')+''+(document.documentElement.requestFullscreen?'<button class="btn sm" data-act="full">מסך מלא</button>':'')+'<button class="btn sm" data-act="boothexit">יציאה</button></div></div></div>'+
     '<div class="bstrip" id="b_strip" aria-live="polite"></div>'+
-    '<div class="grid"><div><h4>ציר זמן</h4><ol class="bt">'+(rows.length?rows.map(r=>'<li><span class="tm">'+esc(r.time||'')+'</span><span class="tt" dir="auto">'+esc(r.title||'')+(r.note?'<span class="tn" dir="auto">'+esc(r.note)+'</span>':'')+'</span></li>').join(''):'<li><span></span><span class="tn">אין ציר זמן לאירוע הזה.</span></li>')+'</ol>'+
+    (okWave(d.energy)?'<div class="bwave"><h4>גל הרחבה שהלקוח צייר</h4><div id="b_wave">'+waveRO(d.energy)+'</div></div>':'')+'<div class="grid"><div><h4>ציר זמן</h4><ol class="bt">'+(rows.length?rows.map(r=>'<li><span class="tm">'+esc(r.time||'')+'</span><span class="tt" dir="auto">'+esc(r.title||'')+(r.note?'<span class="tn" dir="auto">'+esc(r.note)+'</span>':'')+'</span></li>').join(''):'<li><span></span><span class="tn">אין ציר זמן לאירוע הזה.</span></li>')+'</ol>'+
     (ms.length?'<h4>רגעים מיוחדים</h4><ul class="bl">'+ms.map(m=>'<li><button class="pl'+(pl.has('m|'+m[0])?' on':'')+'" data-act="played" data-s="'+esc('m|'+m[0])+'" aria-pressed="'+pl.has('m|'+m[0])+'"><span class="bx" aria-hidden="true"></span><span><small>'+esc(m[0])+'</small><span dir="auto">'+esc(m[1])+'</span></span></button></li>').join('')+'</ul>':'')+'</div>'+
     '<div><h4 class="mh"><span>חובה לנגן</span><span id="b_left"></span></h4>'+(d.must.length?'<ul class="bl" id="b_must">'+d.must.map(song).join('')+'</ul>':'<div class="tn">הלקוח לא ביקש שירי חובה.</div>')+
     (d.no.length?'<h4>לא לנגן ('+d.no.length+')</h4><ul class="bl no">'+d.no.map(s=>'<li><span dir="auto">'+esc(s.t)+'</span>'+(s.a?'<small dir="auto">'+esc(s.a)+'</small>':'')+'</li>').join('')+'</ul>':'')+
@@ -1406,10 +1623,12 @@ function renderBooth(){
     const n=new Date(),w=boothNow(d,rows),t=i=>'<bdi>'+esc(rows[i].title||'')+'</bdi>';
     $('#b_clock').textContent=hhmm(n.getHours()*60+n.getMinutes());
     $('#b_sync').textContent=(SBX?'עמדה לדוגמה':(S.offline?'אין חיבור, הכל ממשיך לעבוד. ':'')+'סונכרן לאחרונה '+clock(S.syncedAt||Date.now()));
-    document.querySelectorAll('.booth .bt li').forEach((li,i)=>{li.className=w.far?'':i===w.idx?'now':i<w.idx?'past':'';if(i===w.idx)li.setAttribute('aria-current','true');else li.removeAttribute('aria-current')});
+    document.querySelectorAll('.booth .bt li').forEach((li,i)=>{li.className=(w.far?'':i===w.idx?'now':i<w.idx?'past':'')+(li.classList.contains('flash')?' flash':'');if(i===w.idx)li.setAttribute('aria-current','true');else li.removeAttribute('aria-current')});
     const left=w.next>=0?tlKey(rows[w.next].time,d.start)-w.m:0,inn=left>=60?'<bdi>'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'</bdi> שעות':left<=1?'דקה':left+' דקות';
     $('#b_strip').innerHTML=!rows.length?'':w.far?(w.far>0?'תצוגה מקדימה. האירוע '+inDays(w.far)+'.':'האירוע היה '+inDays(w.far)+'.'):(w.idx>=0?'<span class="nw">עכשיו: '+t(w.idx)+'</span>':'<span>עוד לא התחלנו</span>')+(w.next>=0?'<span class="nx'+(left<=5?' soon':'')+'">הבא בעוד <b>'+inn+'</b>: '+t(w.next)+'</span>':'<span>זה הסעיף האחרון</span>');
-    if(last!==null&&last!==w.idx&&w.idx>=0){const li=document.querySelectorAll('.booth .bt li')[w.idx],r=li.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)li.scrollIntoView({block:'center',behavior:'smooth'})}
+    if(w.idx>=0&&w.next>=0){const a=tlKey(rows[w.idx].time,d.start),z=tlKey(rows[w.next].time,d.start),sec=n.getSeconds()/60;const li=document.querySelectorAll('.booth .bt li')[w.idx];li.style.setProperty('--p',clamp((w.m+sec-a)/(z-a)*100,0,100).toFixed(1)+'%')}
+    const bw=$('#b_wave .wn'),s0=mins(d.start);if($('#b_wave')&&!w.far&&s0!=null){let en=mins(d.end);if(en==null)en=s0+300;if(en<=s0)en+=1440;const at=clamp((w.m-s0)/(en-s0),0,1),key=at.toFixed(2);if($('#b_wave').dataset.at!==key){$('#b_wave').dataset.at=key;$('#b_wave').innerHTML=waveRO(d.energy,at)}}
+    if(last!==null&&last!==w.idx&&w.idx>=0){const li=document.querySelectorAll('.booth .bt li')[w.idx],r=li.getBoundingClientRect();li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),2100);if(r.top<0||r.bottom>innerHeight)li.scrollIntoView({block:'center',behavior:'smooth'})}
     last=w.idx;
   };
   tick();boothLeft();clearInterval(boothTimer);boothTimer=setInterval(tick,5000);
@@ -1432,7 +1651,7 @@ function printDoc(){
   (d.timeline.length?'<h2>ציר זמן</h2><table>'+d.timeline.slice().sort((a,b)=>tlKey(a.time,d.start)-tlKey(b.time,d.start)).map(r=>'<tr><td class="tm">'+esc(r.time||'')+'</td><td><b dir="auto">'+esc(r.title||'')+'</b>'+(r.note?'<div dir="auto">'+esc(r.note)+'</div>':'')+'</td></tr>').join('')+'</table>':'')+
   (d.genres.length?'<h2>סגנונות מוזיקה</h2><div>'+esc(d.genres.join(', '))+'</div>':'')+
   (d.vibe?'<div class="pre" dir="auto" style="margin-top:6px">'+esc(d.vibe)+'</div>':'')+
-  (ms.length?'<h2>רגעים מיוחדים</h2><table>'+ms.map(m=>'<tr><td style="width:40%">'+esc(m[0])+'</td><td dir="auto">'+esc(m[1])+'</td></tr>').join('')+'</table>':'')+
+  (okWave(d.energy)?'<h2>גל הרחבה</h2>'+waveRO(d.energy):'')+(ms.length?'<h2>רגעים מיוחדים</h2><table>'+ms.map(m=>'<tr><td style="width:40%">'+esc(m[0])+'</td><td dir="auto">'+esc(m[1])+'</td></tr>').join('')+'</table>':'')+
   (d.must.length?'<h2>חובה לנגן</h2><ol>'+d.must.map(song).join('')+'</ol>':'')+
   (d.nice.length?'<h2>נחמד שיהיה</h2><ul>'+d.nice.map(song).join('')+'</ul>':'')+
   (okUrl(fixUrl(d.playlist))?'<h2>פלייליסט</h2><div dir="ltr" style="text-align:left;word-break:break-all">'+esc(fixUrl(d.playlist))+'</div>':'')+
@@ -1488,7 +1707,7 @@ app.addEventListener('focusout',e=>{
 });
 app.addEventListener('submit',e=>{if(e.target.id==='loginf'){e.preventDefault();login($('#l_key').value)}});
 const unsavedForm=()=>[...app.querySelectorAll('#ct_tpl,#s_brand,#s_phone,#s_accent,#p_tag,#p_area,#p_ig,#r_text,#ct_name,#j_name,#j_phone,#j_brand,#n_names,#n_phone')].some(x=>x.value.toLowerCase()!==x.defaultValue.toLowerCase())||!!S.pendingLogo;
-const APP_VER=28;
+const APP_VER=29;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
@@ -1510,11 +1729,14 @@ app.addEventListener('click',async e=>{
   if(/^(back|settings|tpl|reviews|homeview)$/.test(a)&&/^(settings|tpl)$/.test(S.view)&&unsavedForm()&&!confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) return;
   if(/^(step|next|prev|booth|pdf|submit|wa|remind|copylink|ctpreview|ctsend)$/.test(a)&&S.ev){commitFields();commitSongs()}
   switch(a){
-    case 'step':if(dirty)flush();S.step=+b.dataset.i;S.fresh=null;nav(S.mode==='client');render();scrollTo(0,0);break;
-    case 'next':S.step++;S.fresh=null;nav(S.mode==='client');render();scrollTo(0,0);break;
-    case 'prev':S.step--;nav(S.mode==='client');render();scrollTo(0,0);break;
+    case 'step':if(dirty)flush();S.slide=+b.dataset.i-S.step;S.step=+b.dataset.i;S.fresh=null;nav(S.mode==='client');render();scrollTo(0,0);break;
+    case 'next':S.slide=1;S.step++;S.fresh=null;nav(S.mode==='client');render();scrollTo(0,0);break;
+    case 'prev':S.slide=-1;S.step--;nav(S.mode==='client');render();scrollTo(0,0);break;
     case 'type':d.type=b.dataset.v;touch();render();break;
-    case 'genre':{const v=b.dataset.v,i=d.genres.indexOf(v);if(i<0)d.genres.push(v);else d.genres.splice(i,1);touch();b.classList.toggle('on');b.setAttribute('aria-pressed',i<0);break}
+    case 'genre':{const v=b.dataset.v,i=d.genres.indexOf(v);if(i<0)d.genres.push(v);else d.genres.splice(i,1);touch();b.classList.toggle('on');b.classList.toggle('pop',i<0);b.setAttribute('aria-pressed',i<0);break}
+    case 'waveclear':delete d.energy;touch();render();break;
+    case 'pad':{hit(b.dataset.p);STAGE.hit&&STAGE.hit(b.dataset.p==='kick'?1:.75);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),130);break}
+    case 'beat':if(beatT)beatStop();else beatStart();break;
     case 'songpick':addSong(b.dataset.k,S.results[b.dataset.k][+b.dataset.i]);break;
     case 'songfree':addSong(b.dataset.k,{t:(S.q[b.dataset.k]||'').trim(),a:''});break;
     case 'songdel':d[b.dataset.k]=d[b.dataset.k].filter(s=>songKey(s)!==b.dataset.s);touch();render();break;
@@ -1545,9 +1767,9 @@ app.addEventListener('click',async e=>{
     case 'submit':{
       const lack=[['names','של מי האירוע'],['date','תאריך']].filter(x=>!d[x[0]]);
       if(lack.length){S.step=0;nav(true);render();scrollTo(0,0);toast('לפני השליחה חסר: '+lack.map(x=>x[1]).join(', '));const i=$('#f_'+lack[0][0]);i&&i.focus();break}
-      if(S.demo){S.demoSent=true;render();scrollTo(0,0);break}
+      if(S.demo){S.demoSent=true;render();scrollTo(0,0);party();break}
       d.submitted=true;if(!d.submitted_at)d.submitted_at=new Date().toISOString();dirty=true;fails=0;keepPending();b.disabled=true;b.textContent='שולח…';
-      const sent=await saveNow();render();scrollTo(0,0);if(sent)document.querySelectorAll('.toast').forEach(x=>x.remove());else if(!S.locked) toast('אין חיבור. נשלח לבד כשהחיבור יחזור');break}
+      const sent=await saveNow();render();scrollTo(0,0);if(sent){document.querySelectorAll('.toast').forEach(x=>x.remove());party()}else if(!S.locked) toast('אין חיבור. נשלח לבד כשהחיבור יחזור');break}
     case 'demowa':toast('באירוע אמיתי היה נפתח כאן וואטסאפ עם הודעה מוכנה');break;
     case 'shareform':{
       const u=S.demo?clientLink(DEMO_TOKEN):clientLink(S.token),t='הטופס של ה-DJ לאירוע שלנו. אפשר להוסיף כאן שירים:';
@@ -1561,11 +1783,11 @@ app.addEventListener('click',async e=>{
     case 'sendreview':{
       if(!S.rv.stars){toast('בחרו כמה כוכבים קודם');break}
       b.disabled=true;
-      if(S.demo){S.rv.done=true;render();break}
-      try{await rpc('client_review',{p_token:S.token,p_stars:S.rv.stars,p_text:$('#r_text').value.trim(),p_name:$('#r_name').value.trim()});S.rv.done=true;render()}catch(_){b.disabled=false;toast('השליחה נכשלה. בדקו את החיבור ונסו שוב')}
+      if(S.demo){S.rv.done=true;render();if(S.rv.stars>3)party();break}
+      try{await rpc('client_review',{p_token:S.token,p_stars:S.rv.stars,p_text:$('#r_text').value.trim(),p_name:$('#r_name').value.trim()});S.rv.done=true;render();if(S.rv.stars>3)party()}catch(_){b.disabled=false;toast('השליחה נכשלה. בדקו את החיבור ונסו שוב')}
       break}
-    case 'story':storyImage(ev);break;
-    case 'booked':bookedStory();break;
+    case 'story':openStudio('review',ev);break;
+    case 'booked':openStudio('booked',ev);break;
     case 'copyreview':await copyT((ev.review.text||'')+(ev.review.name?'\n'+ev.review.name:''),'הביקורת הועתקה');break;
     case 'copyreviewlink':await copyT(pubLink('r',ev.token),'הקישור הועתק');break;
     case 'askreview':ls.set('hush_ask_'+ev.id,Date.now());window.open(waLink(d.contact_phone,waText('ask',ev)),'_blank','noopener');break;
@@ -1589,6 +1811,12 @@ app.addEventListener('click',async e=>{
     case 'back':if(S.view==='event'||S.view==='booth')await leaveEvent();S.view='list';S.pendingLogo=false;nav(true);render();scrollTo(0,0);try{await loadAdmin();if(S.view==='list')render()}catch(_){ }break;
     case 'reviews':if(S.ev)await leaveEvent();S.view='reviews';nav(true);render();scrollTo(0,0);break;
     case 'attall':S.attAll=true;render();break;
+    case 'boothopen':{const x=S.events.find(v=>v.id===b.dataset.id);if(!x)break;openEvent(x);S.step=0;S.view='booth';nav(true);render();pull();break}
+    case 'waze':if(SBX){e.preventDefault();toast('באירוע אמיתי היה נפתח כאן וויז עם הכתובת')}break;
+    case 'stclose':closeStudio();render();break;
+    case 'ststyle':studio.o.sty=b.dataset.v;ls.set('sty',b.dataset.v);studio.file=null;studio.t0=performance.now();studio.el.querySelectorAll('.chip').forEach(c=>{const on=c===b;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});{const v=studio.el.querySelector('[data-act=stvideo]');if(v)v.textContent='סרטון מונפש'}if(studio.still)drawStory(studio.still,9,studio.o);break;
+    case 'stimage':studioImage();break;
+    case 'stvideo':studioVideo(b);break;
     case 'pastall':S.pastAll=true;render();break;
     case 'trashall':S.trashAll=true;render();break;
     case 'nudge':ls.set('hush_'+b.dataset.k+'_'+b.dataset.id,Date.now());setTimeout(()=>{if(S.view==='list'||S.view==='reviews'){render();toast('אם זה עדיין יחכה, נזכיר שוב בעוד יומיים')}},600);break;
@@ -1598,7 +1826,8 @@ app.addEventListener('click',async e=>{
     case 'gologin':setTimeout(()=>{const i=$('#l_key');i&&i.focus({preventScroll:true})},60);break;
     case 'played':{
       const p=played(ev),k=b.dataset.s,on=!p.has(k);if(on)p.add(k);else p.delete(k);ls.set('played_'+ev.id,JSON.stringify([...p]));
-      document.querySelectorAll('.booth .pl').forEach(x=>{if(x.dataset.s===k){x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});boothLeft();break}
+      document.querySelectorAll('.booth .pl').forEach(x=>{if(x.dataset.s===k){x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});boothLeft();if(on&&navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
+      if(on&&d.must.length&&d.must.every(s=>p.has(songKey(s)))&&d.must.some(s=>songKey(s)===k)){party(70);toast('כל שירי החובה נוגנו!')}break}
     case 'settings':if(S.ev)await leaveEvent();S.view='settings';S.pendingLogo=false;nav(true);render();scrollTo(0,0);break;
     case 'copylink':await copyT(clientLink(ev.token),'הקישור הועתק');break;
     case 'playdemo':{const v=$('.lvid');b.remove();v.play().catch(()=>{});break}
@@ -1613,7 +1842,7 @@ app.addEventListener('click',async e=>{
       try{
         if(S.ct.is_demo) S.ct.contract.signed={name:nm,sig:sig,at:new Date().toISOString(),agreed:true};
         else{const r=await rpc('contract_sign',{p_token:S.token,p_name:nm,p_sig:sig});S.ct.contract.signed=r.signed}
-        render();scrollTo(0,0);
+        render();scrollTo(0,0);if(navigator.vibrate)try{navigator.vibrate([0,150,40])}catch(_){}
       }catch(err){
         b.disabled=false;
         if(err.message==='signed'){toast('ההסכם כבר נחתם');try{S.ct=await rpc('contract_get',{p_token:S.token});render()}catch(_){ }}
@@ -1666,7 +1895,8 @@ app.addEventListener('click',async e=>{
       if(a==='remind'&&ev.is_locked&&!confirm('הטופס נעול, והלקוח לא יוכל להשלים בו פרטים. לשלוח תזכורת בכל זאת?')) break;
       window.open(waLink(d.contact_phone,waText(a==='wa'?'link':'remind',ev)),'_blank','noopener');break;
     case 'booth':if(dirty)flush();S.view='booth';nav(true);render();break;
-    case 'boothexit':endBooth();S.view='event';nav();render();break;
+    case 'full':if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});break;
+    case 'boothexit':if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});endBooth();S.view='event';nav();render();break;
     case 'del':if(confirm('למחוק את האירוע? אפשר לשחזר אותו במשך 30 יום מרשימת האירועים.')){try{await rpc('dj_delete_event',{p_key:S.key,p_id:ev.id});clearTimeout(saveTimer);dirty=false;ls.del('pend_a_'+ev.id);S.ev=null;S.view='list';nav();try{await loadAdmin()}catch(_){ }render();toast('האירוע נמחק. אפשר לשחזר מרשימת האירועים')}catch(_){toast('המחיקה נכשלה. נסו שוב')}}break;
     case 'restore':b.disabled=true;try{await rpc('dj_restore_event',{p_key:S.key,p_id:b.dataset.id});await loadAdmin();render();toast('האירוע שוחזר')}catch(_){b.disabled=false;toast('השחזור נכשל. נסו שוב')}break;
     case 'rmlogo':S.dj.logo=null;S.pendingLogo=true;render();toast('לחצו על שמירת הגדרות כדי לסיים');break;
@@ -1689,7 +1919,7 @@ function sbxSeed(){
   const ev=(id,data,o)=>Object.assign({id,token:DEMO_TOKEN,data,dj_notes:'',locked:false,lock_days:0,is_locked:false,review:null,review_public:false,contract:null,contract_token:null,client_seen_at:ago(5),client_updated_at:ago(2),created_at:ago(30),updated_at:ago(1)},o||{});
   const c=document.createElement('canvas');c.width=600;c.height=200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,200);x.strokeStyle='#17132B';x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(110,120);x.bezierCurveTo(170,20,200,190,260,90);x.bezierCurveTo(300,30,320,170,380,100);x.bezierCurveTo(420,60,440,130,500,80);x.stroke();const sig=c.toDataURL();
   const dj={brand_name:'DJ לדוגמה',logo:null,accent:'#FF3D6E',phone:'',slug:'sample',tagline:'חתונות עם רחבה מלאה',area:'מרכז',instagram:'',listed:false,contract_template:null};
-  const full={genres:['מזרחית','פופ ישראלי','להיטים לועזיים'],vibe:'מתחילים רגוע, ובסבב הראשון פותחים חזק.',nice:[song('להיט מהקיץ האחרון')],no:[song('שירים עצובים אחרי חצות','')],must:[song('השיר שפותח את הרחבה'),song('השיר של החברים מהצבא'),song('השיר של סבתא'),song('השיר מהטיול הגדול'),song('השיר של הבנות'),song('שיר הסיום')]};
+  const full={energy:[20,40,80,100,60],genres:['מזרחית','פופ ישראלי','להיטים לועזיים'],vibe:'מתחילים רגוע, ובסבב הראשון פותחים חזק.',nice:[song('להיט מהקיץ האחרון')],no:[song('שירים עצובים אחרי חצות','')],must:[song('השיר שפותח את הרחבה'),song('השיר של החברים מהצבא'),song('השיר של סבתא'),song('השיר מהטיול הגדול'),song('השיר של הבנות'),song('שיר הסיום')]};
   const plan=[[0,'קבלת פנים','מוזיקה רגועה'],[60,'כניסה לרחבה וריקוד ראשון',''],[80,'סבב ריקודים ראשון','לפתוח חזק'],[125,'מנה עיקרית',''],[150,'סבב ריקודים שני',''],[230,'סיום','']];
   const txt=(d,p,q)=>fillContract(null,d,dj.brand_name,p,q);
   const a={names:'מאיה ועידו (דוגמה)',type:'חתונה',date:s0<0?day(-1):day(0),start:T(0),end:T(230),venue:'גן אירועים לדוגמה',city:'חיפה',guests:280,pron:'מָאיָה וְעִידוֹ',contact_name:'מאיה',contact_phone:'',moments:{'ריקוד ראשון':'השיר שבחרו לריקוד','כניסה לרחבה':'השיר שבחרו לכניסה'},timeline:plan.map((r,i)=>({id:'p'+i,time:T(r[0]),title:r[1],note:r[2]})),notes:'הפתעה של החברים אחרי המנה העיקרית.',submitted:true,submitted_at:ago(20),...full};
