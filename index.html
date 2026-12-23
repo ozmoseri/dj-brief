@@ -345,10 +345,17 @@ input[type=password]{width:100%;background:var(--card);border:1.5px solid var(--
 .tp{height:10px;border-radius:5px;background:rgba(255,255,255,.18);margin:16px 0 4px;overflow:hidden}.tp i{display:block;height:100%;border-radius:5px;background:var(--cue)}
 /* booth */
 .booth .bt li.now{background:linear-gradient(to left,#FFB020 var(--p,0%),#D98E0A var(--p,0%))}.booth .bt li{transition:opacity .6s}
+/* the way into the 3D tour */
+.tourc{display:block;position:relative;width:100%;border:0;padding:0;border-radius:24px;overflow:hidden;background:#0F6E68;color:#fff;text-align:right;cursor:pointer;font:inherit;margin:6px 0 22px;aspect-ratio:4/3.6;isolation:isolate}.tourc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;z-index:-2;transition:transform .7s cubic-bezier(.16,1,.3,1)}.tourc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,#17132B 22%,#17132BE6 40%,transparent 62%)}
+.tourc .tx{position:absolute;inset:auto 20px 20px;display:block}.tourc strong{display:block;font-family:var(--display);font-size:clamp(34px,9.5vw,46px);line-height:.95;margin-bottom:6px}.tourc .d{display:block;font-size:16px;line-height:1.4;color:#EFEBFA;margin-bottom:14px}.tourc .go{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;background:#fff;color:#17132B;font-weight:600;font-size:16px}.tourc .go svg{width:18px;height:18px;fill:currentColor}
+.tourc.sm{aspect-ratio:auto;min-height:220px;margin:14px 0}@media (hover:hover){.tourc:hover img{transform:scale(1.03)}}@media (min-width:760px){.tourc{aspect-ratio:16/9}}@media (prefers-reduced-motion:reduce){.tourc img{transition:none}}
+.trload{position:fixed;inset:0;z-index:89;background:#E93A62;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding:0 0 60px;font-family:var(--display);font-size:34px}.trload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.trload .btn{position:absolute;top:calc(16px + env(safe-area-inset-top));inset-inline-end:16px;background:#17132B;color:#fff}.trload span{position:relative;background:#17132B;border-radius:16px;padding:12px 24px 10px}
+.wnote{font-size:15px;color:var(--muted);margin:4px 0 0;min-height:22px}
+.att.news{border-color:var(--line)}.att.news h3{font-size:16px}.att .cnt.q{background:#E9E6F2;color:var(--ink)}
 /* story studio */
 .studio{position:fixed;inset:0;z-index:70;background:rgba(14,11,28,.96);color:#fff;overflow:auto;display:flex;justify-content:center;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}.studio .sin{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:12px}.studio .sh{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:19px}.studio .sh .btn{background:#2E2850}
 .studio canvas{height:min(62dvh,640px);aspect-ratio:9/16;border-radius:18px;background:#000}.studio .chips{justify-content:center}.studio .chip{border-color:#6A618F;color:#fff}.studio .chip.on{background:#fff;color:#17132B}.studio .sb{margin:0;justify-content:center}.studio .fine{margin:0;font-size:14px;color:#A9A2C9;text-align:center}
-@media print{.party,.studio{display:none!important}#print .wave{position:static;height:auto;background:none;border-radius:0}#print .wave svg{position:static;height:26mm;border:1px solid #999}#print .wl2{stroke:#000;stroke-width:2}#print .wf{opacity:.5}#print .wlab b{color:#000}}
+@media print{.tr,.trload,.party,.studio{display:none!important}#print .wave{position:static;height:auto;background:none;border-radius:0}#print .wave svg{position:static;height:26mm;border:1px solid #999}#print .wl2{stroke:#000;stroke-width:2}#print .wf{opacity:.5}#print .wlab b{color:#000}}
 </style>
 </head>
 <body>
@@ -538,7 +545,7 @@ function tlKey(t,start){ // events run past midnight: early-morning times sort a
 }
 function sortTl(d){d.timeline.sort((a,b)=>tlKey(a.time,d.start)-tlKey(b.time,d.start))}
 const GH=/\.github\.io$/.test(location.hostname);
-const BASE=GH?location.pathname.replace(/(event|contract|review|p|dj)\/(index\.html)?$/,'').replace(/[^\/]*$/,''):'/';
+const BASE=GH?location.pathname.replace(/(event|contract|review|p|dj|tour)\/(index\.html)?$/,'').replace(/[^\/]*$/,''):'/';
 const LDIR={e:'event',c:'contract',r:'review',d:'p'}; // small entry pages that carry the right WhatsApp preview and forward here. The older ?e= ?c= ?r= ?d= links keep working.
 function pubLink(kind,tok){return location.origin+BASE+LDIR[kind]+'/?'+kind+'='+tok}
 function clientLink(tok){return pubLink('e',tok)}
@@ -690,6 +697,8 @@ function nav(push){
   try{history[push?'pushState':'replaceState'](st,'')}catch(_){}
 }
 window.addEventListener('popstate',async e=>{
+  if(skipPop){skipPop=false;return}
+  if(tour){const t=tour;tour=null;t.close();return}
   closeStudio();
   const st=e.state;
   if(S.mode==='client'){commitFields();if(dirty)flush();S.step=st&&st.m==='c'?st.step:0;render();scrollTo(0,0);return}
@@ -783,7 +792,7 @@ async function boot(){
   const h=/[#&]k=([A-Za-z0-9]{20,64})/.exec(location.hash);
   if(h){ls.set('djkey',h[1]);history.replaceState(null,'',BASE)}
   S.key=ls.get('djkey');
-  if(new URLSearchParams(location.search).has('l')){S.mode='landing';render();return}
+  if(new URLSearchParams(location.search).has('l')||new URLSearchParams(location.search).has('tour')){S.mode='landing';render();if(/[?&]tour(&|=|$)/.test(location.search))goTour();return}
   if(!S.key){S.mode='landing';render();return}
   S.mode='admin';
   try{await loadAdmin()}catch(e){
@@ -878,7 +887,7 @@ function initStage(){
   const done=()=>{s.classList.add('ready');base=.42};
   if(calm()){done();s.classList.add('still');e=.7;draw(1.3);STAGE.hit=()=>{};return}
   c.onpointerdown=ev=>{const r=c.getBoundingClientRect();STAGE.hit(.85,ev.clientX-r.left,ev.clientY-r.top)};
-  const loop=()=>{if(!s.isConnected){beatStop();return}if(vis&&!document.hidden){e+=(base-e)*.035;draw(now())}requestAnimationFrame(loop)};
+  const loop=()=>{if(!s.isConnected){beatStop();return}if(vis&&!document.hidden&&!tour){e+=(base-e)*.035;draw(now())}requestAnimationFrame(loop)};
   let begun=false;
   if('IntersectionObserver' in window) new IntersectionObserver(a=>{const v=a[a.length-1];vis=v.isIntersecting;if(!vis)beatStop();if(v.intersectionRatio>.4&&!begun){begun=true;intro()}},{threshold:[0,.42]}).observe(s);else intro();
   window.addEventListener('resize',()=>{if(s.isConnected)size()});requestAnimationFrame(loop);
@@ -901,21 +910,22 @@ function wavePath(v,close){
   for(let i=0;i<p.length-1;i++){const m=(p[i][0]+p[i+1][0])/2;d+=' C'+m+' '+p[i][1]+' '+m+' '+p[i+1][1]+' '+p[i+1].join(' ')}
   return close?d+' L0 170 L500 170 Z':d;
 }
+const waveNote=v=>v[0]>50?'בקבלת הפנים האורחים עוד מגיעים ואוכלים. ה-DJ יתאים את הקצב לאווירה.':v.every(n=>n>75)?'גם לרחבה הכי חזקה מגיעה הפסקה קטנה. כדאי להשאיר רגע אחד רגוע.':'';
 let waveN=0;
 function waveSVG(v,at){const id='wg'+(++waveN);return '<svg viewBox="0 0 500 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF3D6E" stop-opacity=".95"/><stop offset=".55" stop-color="#FFB020" stop-opacity=".75"/><stop offset="1" stop-color="#7C5CFF" stop-opacity=".25"/></linearGradient></defs><path class="wf" d="'+wavePath(v,1)+'" fill="url(#'+id+')"/><path class="wl2" d="'+wavePath(v)+'" fill="none" vector-effect="non-scaling-stroke"/>'+(at!=null?'<path class="wn" d="M'+(500-at*500)+' 0V170" vector-effect="non-scaling-stroke"/>':'')+'</svg>'}
 const waveText=v=>WAVE.map((n,i)=>n+': '+lvl(v[i])).join(', ');
 function waveHTML(d,ro){
   const set=okWave(d.energy),v=set?d.energy:WDEF;if(ro&&!set) return '';
-  return '<h3>גל הרחבה</h3><p class="sub wsub">'+(ro?'':'ציירו את האנרגיה של הערב. גוררים כל נקודה למעלה או למטה, וה-DJ רואה את זה מולו בעמדה.')+'</p><div class="wave'+(set?' set':'')+'"'+(ro?'':' data-live="1"')+'>'+waveSVG(v)+
+  return '<h3>גל הרחבה</h3><p class="sub wsub">'+(ro?'':'ציירו את האנרגיה של הערב. גוררים כל נקודה למעלה או למטה, וה-DJ רואה את זה מולו בעמדה. ברוב האירועים מתחילים רגוע ועולים לקראת הסבבים.')+'</p><div class="wave'+(set?' set':'')+'"'+(ro?'':' data-live="1"')+'>'+waveSVG(v)+
     v.map((n,i)=>'<button type="button" class="wd" role="slider" aria-orientation="vertical" aria-label="'+WAVE[i]+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+n+'" aria-valuetext="'+lvl(n)+'" data-w="'+i+'" style="right:'+(i*20+10)+'%;top:'+(wy(n)/170*100)+'%"'+(ro?' disabled':'')+'></button>').join('')+'</div>'+
-    '<div class="wlab">'+WAVE.map((n,i)=>'<span><b data-wl="'+i+'">'+(set?lvl(v[i]):'')+'</b>'+n+'</span>').join('')+'</div>'+(ro?'':'<button class="btn quiet" data-act="waveclear"'+(set?'':' hidden')+'>לנקות את הגל</button>');
+    '<div class="wlab">'+WAVE.map((n,i)=>'<span><b data-wl="'+i+'">'+(set?lvl(v[i]):'')+'</b>'+n+'</span>').join('')+'</div>'+(ro?'':'<p class="wnote" id="wnote" aria-live="polite">'+(set?waveNote(v):'')+'</p><button class="btn quiet" data-act="waveclear"'+(set?'':' hidden')+'>לנקות את הגל</button>');
 }
 const waveRO=(v,at)=>'<div class="wave set" role="img" aria-label="גל הרחבה. '+waveText(v)+'">'+waveSVG(v,at)+'</div><div class="wlab" aria-hidden="true">'+WAVE.map((n,i)=>'<span><b>'+lvl(v[i])+'</b>'+n+'</span>').join('')+'</div>';
 function waveSet(i,n){
   const d=S.ev.data,b=$('.wave');if(!b) return;const v=okWave(d.energy)?d.energy.slice():WDEF.slice();v[i]=Math.round(clamp(n,0,100)/5)*5;
   const was=okWave(d.energy)&&d.energy[i]===v[i];d.energy=v;b.classList.add('set');b.querySelector('.wf').setAttribute('d',wavePath(v,1));b.querySelector('.wl2').setAttribute('d',wavePath(v));
   const dot=b.querySelector('[data-w="'+i+'"]');dot.style.top=(wy(v[i])/170*100)+'%';dot.setAttribute('aria-valuenow',v[i]);dot.setAttribute('aria-valuetext',lvl(v[i]));
-  document.querySelectorAll('[data-wl]').forEach(l=>{l.textContent=lvl(v[+l.dataset.wl])});const c=$('[data-act=waveclear]');if(c)c.hidden=false;if(!was)touch();
+  document.querySelectorAll('[data-wl]').forEach(l=>{l.textContent=lvl(v[+l.dataset.wl])});const c=$('[data-act=waveclear]');if(c)c.hidden=false;const wn=$('#wnote'),nt=waveNote(v);if(wn&&wn.textContent!==nt)wn.textContent=nt;if(!was)touch();
 }
 let wdrag=null;
 document.addEventListener('pointerdown',e=>{
@@ -929,6 +939,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&studio){closeStudio
 
 /* four parts, four bars: the logo fills up as the couple moves on */
 function meterHTML(done){const d=S.ev.data,was=S.meter==null?done:S.meter;S.meter=done;return '<span class="meter'+(done===4?' full':'')+(done>was?' up':'')+'" aria-hidden="true">'+[0,1,2,3].map(i=>'<i class="'+(stepDone(d,i)?'on':'')+'"></i>').join('')+'</span>'}
+
+/* ---------- the 3D tour: a separate file, loaded only when someone opens it ---------- */
+let tour=null,tourBusy=false,tourM=null,skipPop=false;
+const loadTour=()=>import(location.origin+BASE+'tour.js?v='+APP_VER).then(m=>tourM=m);
+const tourCard=sm=>'<button class="tourc'+(sm?' sm':'')+'" data-act="tour"><img src="'+BASE+'tour/card.jpg" alt="" width="1200" height="1080"'+(sm?' loading="lazy"':'')+'><span class="tx"><strong>בואו נעשה סיבוב במשרד</strong><span class="d">מהשם על הדלת ועד הרחבה, בתלת מימד. פחות מדקה.</span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>להיכנס</span></span></button>';
+async function goTour(){
+  if(tour||tourBusy) return;tourBusy=true;const w=document.createElement('div');w.className='trload';w.innerHTML='<img src="'+BASE+'tour/0.jpg" alt=""><span role="status">נכנסים…</span><button type="button" class="btn">ביטול</button>';document.body.appendChild(w);beatStop();document.querySelectorAll('video').forEach(v=>v.pause());
+  let off=false;const stop=()=>{off=true;w.remove();tourBusy=false;document.removeEventListener('keydown',esk)},esk=e=>{if(e.key==='Escape')stop()};w.querySelector('button').onclick=stop;document.addEventListener('keydown',esk);
+  const back=document.activeElement,adm=S.mode==='admin';
+  try{
+    const m=tourM||await Promise.race([loadTour(),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),15000))]);if(off)return;
+    const t=await m.openTour({base:location.origin+BASE,name:S.tourName||(adm&&S.dj&&S.dj.brand_name)||'',door:S.joined&&!adm?['קיבלנו. המשרד מוכן','נחזור אליכם בוואטסאפ עם הקישור. בינתיים, תיכנסו לראות.']:null,
+      end:adm?['חזרה לניהול',()=>{}]:S.joined?['לניהול לדוגמה',()=>{location.href=location.origin+BASE+'?try'}]:['אני רוצה מקום',()=>setTimeout(()=>{const j=$('#join'),b=$('#j_brand');if(b&&S.tourName)b.value=S.tourName;j&&j.scrollIntoView({block:'start'})},140)],
+      onName:v=>{S.tourName=v},onClose:()=>{if(tour){tour=null;skipPop=true;history.back()}if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}});
+    if(off){t.close();return}tour=t;history.pushState({tour:1},'');
+  }catch(e){if(!off)toast('הסיור לא נטען. בדקו את החיבור ונסו שוב')}
+  if(!off)stop();
+}
+/* from the desk into the laptop, on the way to the booth. On a real account only as a preview before the day of the event: on the day itself the booth opens at once */
+function warmBooth(){const t=tonight();if(tourM||calm()||!t||(t.k<1&&!SBX)||S.offline||(navigator.connection&&navigator.connection.saveData))return;(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>loadTour().catch(()=>{}))}
+function flyBooth(e){const k=daysTo(e.data.date);if(!tourM||calm()||ls.get('fly_'+e.id)||(!SBX&&(k==null||k<1)))return;ls.set('fly_'+e.id,'1');try{tourM.boothFlight((S.dj&&S.dj.brand_name)||'')}catch(_){}}
 
 /* ---------- tonight ---------- */
 function tonight(){
@@ -1059,12 +1090,12 @@ function renderLanding(){
   app.innerHTML='<div class="wrap land"><div class="top lnav">'+brandHTML({brand_name:'סגרנו אירוע'})+'<a class="btn sm ghost" href="#login" data-act="gologin">כניסה</a></div><div class="hero">'+
   (S.badKey?'<p class="warn">קישור הניהול הזה כבר לא פעיל. אם החלפתם אותו, הדביקו את החדש <a href="#login">כאן</a>.</p>':'')+
   '<h1><span>פחות וואטסאפ.</span> <span>יותר רחבה.</span></h1><p>שולחים ללקוח קישור אחד. הוא חותם על החוזה, ממלא לבד את הפרטים והשירים, ואתם מגיעים עם לו"ז שרץ מולכם בעמדה.</p>'+
-  '<div class="lcta"><a class="btn accent" href="#join">אני רוצה מקום</a><a class="btn ghost" href="'+home+'?try">לנסות את הניהול עכשיו</a></div><p class="hint">הניסיון פתוח, בלי הרשמה ובלי פרטים.</p></div>'+stageHTML()+'<p class="stcap">כל זה, במקום שיחת וואטסאפ שלא נגמרת. נסו את הפדים.</p>'+
-  '<div class="lv"><video class="lvid" controls playsinline preload="none" poster="demo-poster.jpg" src="demo.mp4"></video><button class="lplay" data-act="playdemo" aria-label="ניגון סרטון הדמו"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>'+
+  '<div class="lcta"><a class="btn accent" href="#join">אני רוצה מקום</a><a class="btn ghost" href="'+home+'?try">לנסות את הניהול עכשיו</a></div><p class="hint">הניסיון פתוח, בלי הרשמה ובלי פרטים.</p></div>'+tourCard()+stageHTML()+'<p class="stcap">כל זה, במקום שיחת וואטסאפ שלא נגמרת. נסו את הפדים.</p>'+
   '<section class="lsign" id="sign"><h2>סוגרים עם חתימה, לא עם "סגור אחי"</h2><p>שולחים חוזה בקישור, הלקוח קורא וחותם עם האצבע, ואצלכם מופיע "חתום ✓" עם השם והשעה.</p>'+
   '<ul><li>תבנית מוכנה שמתמלאת לבד בשם, תאריך, מקום ומחיר, או הנוסח שלכם</li><li>רואים הכל לפני ששולחים</li><li>אחרי החתימה החוזה ננעל, ויש PDF לשני הצדדים</li></ul>'+
   '<div class="lcta"><a class="btn accent" href="'+contractLink(DEMO_TOKEN)+'">לחתום על חוזה לדוגמה</a></div><p class="fine">התבנית כללית והנוסח באחריות ה-DJ. מומלץ להתייעץ עם עורך דין.</p></section>'+
   '<section class="lsec" id="how"><h2>איך זה עובד</h2><div class="wl"><div><b>1</b><span><strong>פותחים אירוע</strong>שם הלקוח, תאריך וטלפון. חצי דקה.</span></div><div><b>2</b><span><strong>שולחים קישור</strong>הלקוח ממלא לבד מהטלפון, בלי הרשמה.</span></div><div><b>3</b><span><strong>מגיעים מוכנים</strong>לו"ז ושירים על המחשב באירוע, גם בלי אינטרנט.</span></div><div><b>4</b><span><strong>אוספים ביקורת</strong>נכנסת לדף האישי שלכם ויורדת כתמונה לסטורי.</span></div></div></section>'+
+  '<div class="lv"><video class="lvid" controls playsinline preload="none" poster="demo-poster.jpg" src="demo.mp4"></video><button class="lplay" data-act="playdemo" aria-label="ניגון סרטון הדמו"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>'+
   '<section class="lsec" id="features"><h2>מה מקבלים</h2>'+
   li('יודעים מי מחכה לכם','מי עוד לא פתח את הטופס, מה חסר ואיזה חוזה לא נחתם. תזכורת יוצאת בלחיצה על וואטסאפ.')+
   li('אף שיר חובה לא נשכח','בעמדה מסמנים מה כבר נוגן, ורואים כמה שירי חובה נשארו ובעוד כמה דקות הסעיף הבא.')+
@@ -1079,11 +1110,11 @@ function renderLanding(){
   '<a class="djc" href="'+contractLink(DEMO_TOKEN)+'"><span class="tx"><strong>החוזה לחתימה</strong><span>קוראים, חותמים, ורואים איך זה ננעל</span></span></a></section>'+
   '<section class="lprice" id="price"><h2>20 מקומות ראשונים</h2><p class="big"><b>החודש הראשון עלינו</b></p><p>אחר כך <span dir="ltr">39 ₪</span> לחודש למצטרפים הראשונים, במקום <span dir="ltr">69 ₪</span>. בלי התחייבות, מבטלים בהודעה.</p></section>'+
   '<section class="card" id="join"><h2>שומרים לכם מקום</h2>'+
-  (S.joined?'<p class="ok">קיבלנו. נחזור אליכם בוואטסאפ עם קישור הניהול האישי שלכם.</p><p class="hint">בינתיים אפשר לשחק עם הניהול לדוגמה ולראות איך האירוע הבא שלכם ייראה.</p><div class="actions"><a class="btn accent" href="'+home+'?try">לניהול לדוגמה</a></div>':
+  (S.joined?'<p class="ok">קיבלנו. נחזור אליכם בוואטסאפ עם קישור הניהול האישי שלכם.</p><p class="hint">בינתיים אפשר לשחק עם הניהול לדוגמה ולראות איך האירוע הבא שלכם ייראה.</p><div class="actions"><button class="btn accent" data-act="tour">להיכנס למשרד</button><a class="btn ghost" href="'+home+'?try">לניהול לדוגמה</a></div>':
   '<p class="hint">משאירים פרטים ואנחנו פותחים לכם חשבון ושולחים קישור ניהול בוואטסאפ.</p>'+
   '<div class="field"><label for="j_name">שם</label><input type="text" id="j_name" autocomplete="name" maxlength="80"></div>'+
   '<div class="field"><label for="j_phone">טלפון</label><input type="tel" id="j_phone" autocomplete="tel" dir="ltr" maxlength="20"></div>'+
-  '<div class="field"><label for="j_brand">שם המותג שלכם</label><input type="text" id="j_brand" maxlength="80"><div class="hint">למשל DJ ישראל ישראלי. אפשר לשנות אחר כך.</div></div>'+
+  '<div class="field"><label for="j_brand">שם המותג שלכם</label><input type="text" id="j_brand" maxlength="80" value="'+esc(S.tourName||'')+'"><div class="hint">למשל DJ ישראל ישראלי. אפשר לשנות אחר כך.</div></div>'+
   '<button class="btn accent" data-act="join">שלחו לי קישור</button>'+
   '<p class="hint">הפרטים משמשים רק ליצירת קשר לגבי השירות. <a href="privacy.html">מדיניות פרטיות</a></p>')+
   '</section>'+
@@ -1117,7 +1148,7 @@ const fresh=(iso,days)=>{const t=new Date(iso||0).getTime();return !iso||Date.no
 const hushed=(id,k)=>Date.now()-(+ls.get('hush_'+k+'_'+id)||0)<48*36e5;
 const waLink=(p,t)=>'https://wa.me/'+waPhone(p)+'?text='+encodeURIComponent(t);
 function waText(kind,e){
-  const d=e.data,nm=d.names?' '+d.names:'',br=S.dj.brand_name||'ה-DJ',m=missing(d);
+  const d=e.data,who=(d.contact_name||'').trim()||(d.names||'').trim(),nm=who?' '+who:'',br=S.dj.brand_name||'ה-DJ',m=missing(d);
   if(kind==='link') return 'היי'+nm+', כאן '+br+'. כדי שאגיע מוכן לאירוע שלכם, מלאו בבקשה את הפרטים בקישור. זה לוקח כמה דקות ואפשר לעדכן בכל שלב:\n'+clientLink(e.token);
   if(kind==='remind') return 'היי'+nm+', תזכורת קטנה מ'+(/^[א-ת]/.test(br)?br:'-'+br)+'. '+(m.length&&m.length<4?'כדי שאגיע מוכן חסר עוד: '+m.join(', ')+'. אפשר להשלים כאן:':'נשאר להשלים את פרטי האירוע בקישור:')+'\n'+clientLink(e.token);
   if(kind==='sign') return 'היי'+nm+', כאן '+br+'. מצורף הסכם ההזמנה לאירוע'+(d.date?' בתאריך '+fmtDate(d.date):'')+'. אפשר לקרוא ולחתום ישר מהטלפון:\n'+contractLink(e.contract_token);
@@ -1141,13 +1172,14 @@ function attention(){
   Object.values(byDay).forEach(a=>{if(a.length>1&&!hushed(a[0].id,'dbl'))out.push({p:1,kind:'dbl',e:a[0],n:daysTo(a[0].data.date),txt:'שני אירועים באותו תאריך, <span class="ltr">'+fmtDate(a[0].data.date)+'</span>: '+a.map(x=>esc(x.data.names||'ללא שם')).join(', '),act:'open',btn:'לבדיקה',step:0})});
   return out.sort((a,b)=>a.p-b.p||(a.n==null?999:Math.abs(a.n))-(b.n==null?999:Math.abs(b.n)));
 }
+const isNews=i=>i.kind==='ct'||(i.kind==='rv'&&i.e.review.stars>=4)||(i.kind==='sub'&&!missing(i.e.data).length); // good news is not a chore, so it is listed and counted apart
 function attentionHTML(){
-  const a=attention();if(!a.length) return S.events.length?'<div class="att calm"><strong>הכל מסודר ✓</strong><span>אין כרגע אירוע שמחכה לך.</span></div>':'';
-  const show=S.attAll?a:a.slice(0,4);
-  return '<section class="att" aria-label="דורש תשומת לב"><h3>דורש תשומת לב <span class="cnt">'+a.length+'</span></h3>'+show.map(i=>
-    '<div class="ai p'+i.p+'"><button class="at" data-act="open" data-id="'+i.e.id+'" data-step="'+(i.step==null?(i.wa==='sign'||i.wa==='ask'?5:4):i.step)+'"><strong dir="auto">'+esc(i.e.data.names||'אירוע ללא שם')+'</strong><span>'+i.txt+'</span></button>'+
-    (i.wa?'<a class="btn sm wa" target="_blank" rel="noopener" data-act="nudge" data-id="'+i.e.id+'" data-k="'+i.kind+'" href="'+esc(waLink(i.e.data.contact_phone,waText(i.wa,i.e)))+'">וואטסאפ</a>':'<button class="btn sm ghost" data-act="'+i.act+'" data-id="'+i.e.id+'"'+(i.step!=null?' data-step="'+i.step+'"':'')+'>'+i.btn+'</button>')+'</div>').join('')+
-    (a.length>show.length?'<button class="btn quiet" data-act="attall">להציג עוד '+(a.length-show.length)+'</button>':'')+'</section>';
+  const all=attention();if(!all.length) return S.events.length?'<div class="att calm"><strong>הכל מסודר ✓</strong><span>אין כרגע אירוע שמחכה לך.</span></div>':'';
+  const item=i=>'<div class="ai p'+i.p+'"><button class="at" data-act="open" data-id="'+i.e.id+'" data-step="'+(i.step==null?(i.wa==='sign'||i.wa==='ask'?5:4):i.step)+'"><strong dir="auto">'+esc(i.e.data.names||'אירוע ללא שם')+'</strong><span>'+i.txt+(i.wa&&!SBX&&!waPhone(i.e.data.contact_phone)?'. <b class="np">אין טלפון של איש קשר</b>':'')+'</span></button>'+
+    (i.wa?'<a class="btn sm wa" target="_blank" rel="noopener" data-act="nudge" data-id="'+i.e.id+'" data-k="'+i.kind+'" href="'+esc(waLink(i.e.data.contact_phone,waText(i.wa,i.e)))+'">וואטסאפ</a>':'<button class="btn sm ghost" data-act="'+i.act+'" data-id="'+i.e.id+'"'+(i.step!=null?' data-step="'+i.step+'"':'')+'>'+i.btn+'</button>')+'</div>';
+  const a=all.filter(i=>!isNews(i)),nw=all.filter(isNews),show=S.attAll?a:a.slice(0,4);
+  return (a.length?'<section class="att" aria-label="דורש תשומת לב"><h3>דורש תשומת לב <span class="cnt">'+a.length+'</span></h3>'+show.map(item).join('')+(a.length>show.length?'<button class="btn quiet" data-act="attall">להציג עוד '+(a.length-show.length)+'</button>':'')+'</section>':'')+
+    (nw.length?'<section class="att news" aria-label="חדשות טובות"><h3>חדשות טובות <span class="cnt q">'+nw.length+'</span></h3>'+(S.newsAll?nw:nw.slice(0,3)).map(item).join('')+(nw.length>3&&!S.newsAll?'<button class="btn quiet" data-act="newsall">להציג עוד '+(nw.length-3)+'</button>':'')+'</section>':'');
 }
 const starsHTML=n=>'<span class="cue ltr" role="img" aria-label="'+n+' מתוך 5 כוכבים">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>';
 const howHTML=()=>'<div class="how"><div class="headrow"><h3>איך זה עובד</h3>'+(S.events.length?'<button class="btn quiet" data-act="howoff">הבנתי, להסתיר</button>':'')+'</div><div class="wl">'+
@@ -1172,11 +1204,12 @@ function renderList(){
   '<div class="headrow lh"><h2>האירועים שלי</h2><button class="btn accent" data-act="new">אירוע חדש</button></div>'+
   tonightHTML()+attentionHTML()+
   (evs.length?'':'<p class="empty first">עדיין אין אירועים. פותחים את האירוע הראשון, שולחים ללקוח את הקישור, והפרטים יתמלאו כאן.</p>')+
-  (evs.length?'':howHTML())+
+  (evs.length?'':howHTML()+tourCard(1))+
   (up.length?'<h3>אירועים קרובים</h3>'+up.map(row).join(''):'')+(past.length?'<h3>אירועים שעברו</h3>'+(S.pastAll?past:past.slice(0,8)).map(row).join('')+(past.length>8&&!S.pastAll?'<button class="btn quiet" data-act="pastall">כל האירועים שעברו ('+past.length+')</button>':''):'')+
   ((S.trash||[]).length?'<h3>נמחקו ב-30 הימים האחרונים</h3>'+(S.trashAll?S.trash:[]).map(t=>'<div class="evrow" style="grid-template-columns:1fr auto"><span><span class="n" dir="auto">'+esc(t.names||'אירוע ללא שם')+'</span><span class="m">'+esc(fmtDate(t.date))+'</span></span><button class="btn sm ghost" data-act="restore" data-id="'+t.id+'">שחזור</button></div>').join('')+(S.trashAll?'':'<button class="btn quiet" data-act="trashall">להציג ('+S.trash.length+')</button>'):'')+
   (evs.length&&!ls.get('safe_ok')&&!SBX?'<div class="how safe"><h3>כדאי לשמור את הכניסה שלך</h3><p>אם הדפדפן ימחק את הזיכרון שלו, רק קישור הניהול יחזיר אותך לכאן.</p><div class="actions"><button class="btn sm accent" data-act="homeview">איך שומרים</button><button class="btn quiet" data-act="safeok">כבר שמרתי</button></div></div>':'')+
-  (evs.length&&!ls.get('howto_off')?howHTML():'')+'</div>';
+  (evs.length&&!ls.get('howto_off')?howHTML():'')+(SBX?tourCard(1):'')+'</div>';
+  warmBooth();
 }
 function renderNew(){
   const w=S.nw;
@@ -1707,13 +1740,13 @@ app.addEventListener('focusout',e=>{
 });
 app.addEventListener('submit',e=>{if(e.target.id==='loginf'){e.preventDefault();login($('#l_key').value)}});
 const unsavedForm=()=>[...app.querySelectorAll('#ct_tpl,#s_brand,#s_phone,#s_accent,#p_tag,#p_area,#p_ig,#r_text,#ct_name,#j_name,#j_phone,#j_brand,#n_names,#n_phone')].some(x=>x.value.toLowerCase()!==x.defaultValue.toLowerCase())||!!S.pendingLogo;
-const APP_VER=29;
+const APP_VER=30;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
     if(!m||+m[1]<=APP_VER) return;
     const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-    if(sessionStorage.getItem('ver_reload')===m[1]||typing||dirty||saving||unsavedForm()||S.view==='booth'||(S.mode==='contract'&&(S.strokes||[]).length)) return;
+    if(sessionStorage.getItem('ver_reload')===m[1]||typing||dirty||saving||unsavedForm()||tour||tourBusy||S.view==='booth'||(S.mode==='contract'&&(S.strokes||[]).length)) return;
     sessionStorage.setItem('ver_reload',m[1]);
     try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs) await r.update().catch(()=>{})}catch(_){ }
     location.reload();
@@ -1761,7 +1794,7 @@ app.addEventListener('click',async e=>{
       if(n.length<2){toast('חסר שם');break}
       if(p.replace(/[^0-9]/g,'').length<9){toast('מספר הטלפון לא נראה תקין');break}
       b.disabled=true;
-      try{await rpc('join_request',{p_name:n,p_phone:p,p_brand:br});S.joined=true;render();const j=$('#join');j&&j.scrollIntoView({block:'center'})}
+      try{await rpc('join_request',{p_name:n,p_phone:p,p_brand:br});S.joined=true;S.tourName=br||S.tourName||'';render();const j=$('#join');j&&j.scrollIntoView({block:'center'});if(!calm())setTimeout(goTour,1400)}
       catch(err){b.disabled=false;toast(err.message==='bad_phone'?'מספר הטלפון לא נראה תקין':'השליחה נכשלה. בדקו את החיבור ונסו שוב')}
       break}
     case 'submit':{
@@ -1811,7 +1844,9 @@ app.addEventListener('click',async e=>{
     case 'back':if(S.view==='event'||S.view==='booth')await leaveEvent();S.view='list';S.pendingLogo=false;nav(true);render();scrollTo(0,0);try{await loadAdmin();if(S.view==='list')render()}catch(_){ }break;
     case 'reviews':if(S.ev)await leaveEvent();S.view='reviews';nav(true);render();scrollTo(0,0);break;
     case 'attall':S.attAll=true;render();break;
-    case 'boothopen':{const x=S.events.find(v=>v.id===b.dataset.id);if(!x)break;openEvent(x);S.step=0;S.view='booth';nav(true);render();pull();break}
+    case 'newsall':S.newsAll=true;render();break;
+    case 'tour':goTour();break;
+    case 'boothopen':{const x=S.events.find(v=>v.id===b.dataset.id);if(!x)break;openEvent(x);S.step=0;S.view='booth';nav(true);render();flyBooth(x);pull();break}
     case 'waze':if(SBX){e.preventDefault();toast('באירוע אמיתי היה נפתח כאן וויז עם הכתובת')}break;
     case 'stclose':closeStudio();render();break;
     case 'ststyle':studio.o.sty=b.dataset.v;ls.set('sty',b.dataset.v);studio.file=null;studio.t0=performance.now();studio.el.querySelectorAll('.chip').forEach(c=>{const on=c===b;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});{const v=studio.el.querySelector('[data-act=stvideo]');if(v)v.textContent='סרטון מונפש'}if(studio.still)drawStory(studio.still,9,studio.o);break;
@@ -1894,7 +1929,7 @@ app.addEventListener('click',async e=>{
     case 'wa':case 'remind':
       if(a==='remind'&&ev.is_locked&&!confirm('הטופס נעול, והלקוח לא יוכל להשלים בו פרטים. לשלוח תזכורת בכל זאת?')) break;
       window.open(waLink(d.contact_phone,waText(a==='wa'?'link':'remind',ev)),'_blank','noopener');break;
-    case 'booth':if(dirty)flush();S.view='booth';nav(true);render();break;
+    case 'booth':if(dirty)flush();S.view='booth';nav(true);render();flyBooth(S.ev);break;
     case 'full':if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});break;
     case 'boothexit':if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});endBooth();S.view='event';nav();render();break;
     case 'del':if(confirm('למחוק את האירוע? אפשר לשחזר אותו במשך 30 יום מרשימת האירועים.')){try{await rpc('dj_delete_event',{p_key:S.key,p_id:ev.id});clearTimeout(saveTimer);dirty=false;ls.del('pend_a_'+ev.id);S.ev=null;S.view='list';nav();try{await loadAdmin()}catch(_){ }render();toast('האירוע נמחק. אפשר לשחזר מרשימת האירועים')}catch(_){toast('המחיקה נכשלה. נסו שוב')}}break;

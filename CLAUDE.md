@@ -17,6 +17,7 @@ Slogan: "פחות וואטסאפ. יותר רחבה." Always answer the owner in
 - `?e=<token>` client form, `?r=<token>` review, `?c=<contract_token>` contract signing
 - `#k=<key>` admin. The key is kept in localStorage `djkey` and removed from the address.
 - `&demo` on `?x`, `?d`, `?l` shows clearly labelled sample content. Never insert invented reviews into real data.
+- `?tour` landing with the 3D tour open. `tour/` is its share link.
 - Entry pages `dj/`, `event/`, `contract/`, `review/`, `p/` carry the right WhatsApp preview (Open Graph) and forward to the routes above. The app generates these links. The older root links (`?e=` and so on) must keep working forever.
 
 ## Code
@@ -28,6 +29,9 @@ Slogan: "פחות וואטסאפ. יותר רחבה." Always answer the owner in
 - `attention()`: the "דורש תשומת לב" list. WhatsApp buttons open a prefilled chat and a human presses send.
 - Booth: `renderBooth()` draws once and `tick()` updates in place. Songs marked as played are kept on the device (`played_<event id>`).
 - Motion and sound: `initStage()` (landing stage: chat bubbles turn into a dance floor, pads and a beat made with WebAudio, sound only after a tap), `party()` (confetti), `openStudio()` (story image, or a short mp4 where the browser can record one, drawn by `drawStory`), `tonightHTML()` (tonight card with countdown). Everything decorative checks `calm()` (reduced motion). Celebrations fire once, after the action really succeeded.
+- 3D tour: `tour.js` (all scenes, sound, live tour, booth flight and the film edit) and `three.min.js` (a trimmed Three.js bundle, MIT). Nothing loads them until `goTour()` or `warmBooth()`. `createWorld().frame(stage, t, T)` draws any moment, so the tour and the film share one scene. `tour/0..5.jpg` are the stills for reduced motion and for devices without WebGL. All its CSS classes start with `tr-`.
+- `flyBooth()` plays the short flight into the booth once per event, after `render()` has already drawn the booth, and only when the file is loaded. On a real account it never plays on the day of the event or the day after, because building the 3D world blocks the page for a moment.
+- `attentionHTML()` keeps chores and good news (`NEWS`) in separate boxes with separate counters.
 - "גל הרחבה": `waveHTML` (editable) and `waveSVG` (read only), stored as `events.data.energy`, five numbers 0 to 100. `norm()` drops anything else. It is saved only after the client touches it.
 - `sandbox()`: the in-memory server behind `?try`. A new `dj_*` RPC needs a case there too.
 - `sw.js`: only the app page is cached as `index`. Other pages must never replace it.
