@@ -1,3 +1,5 @@
-# DJ brief
+# סגרנו אירוע
 
-Client event brief app for DJs. Static site (index.html) + Supabase backend.
+פחות וואטסאפ. יותר רחבה.
+
+Static site (index.html) with a Supabase backend. See CLAUDE.md.
