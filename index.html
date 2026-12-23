@@ -913,7 +913,7 @@ function renderList(){
     return '<button class="evrow'+(old?' old':'')+'" data-act="open" data-id="'+e.id+'"><span class="d">'+(dt?'<span class="ltr">'+dt[2]+'.'+dt[1]+'</span>':'?')+'<small>'+(old?esc(d.date.slice(0,4)):esc(d.start||''))+'</small></span>'+
     '<span><span class="n" dir="auto">'+esc(d.names||'אירוע ללא שם')+'</span><span class="m">'+esc([n!=null&&n>=0?inDays(n):'',d.type,d.venue].filter(Boolean).join(', '))+'</span>'+
     (e.contract&&!old?'<span class="m ctm'+(e.contract.signed?' okt':' wait')+'">'+(e.contract.signed?'חוזה חתום ✓':'חוזה ממתין לחתימה')+'</span>':'')+
-    (e.review?'<span class="m">'+starsHTML(e.review.stars)+'</span>':'')+(e._srv?'<span class="m wait">ממתין לחיבור כדי להישמר</span>':'')+'</span>'+
+    (e.review?'<span class="m">'+starsHTML(e.review.stars)+'</span>':'')+(ls.get('pend_a_'+e.id)?'<span class="m wait">שמור במכשיר, ממתין לחיבור</span>':'')+'</span>'+
     (old?'<span class="st">'+(e.review?'דורג':'בלי ביקורת')+'</span>':'<span class="st '+st[0]+'">'+st[1]+'</span>')+'</button>';
   };
   const age=S.offline?new Date(S.syncedAt||Date.now()):null;
@@ -1488,7 +1488,7 @@ app.addEventListener('focusout',e=>{
 });
 app.addEventListener('submit',e=>{if(e.target.id==='loginf'){e.preventDefault();login($('#l_key').value)}});
 const unsavedForm=()=>[...app.querySelectorAll('#ct_tpl,#s_brand,#s_phone,#s_accent,#p_tag,#p_area,#p_ig,#r_text,#ct_name,#j_name,#j_phone,#j_brand,#n_names,#n_phone')].some(x=>x.value.toLowerCase()!==x.defaultValue.toLowerCase())||!!S.pendingLogo;
-const APP_VER=27;
+const APP_VER=28;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
