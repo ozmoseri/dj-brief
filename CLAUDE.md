@@ -33,6 +33,10 @@ Slogan: "פחות וואטסאפ. יותר רחבה." Always answer the owner in
 - `flyBooth()` plays the short flight into the booth once per event, after `render()` has already drawn the booth, and only when the file is loaded. On a real account it never plays on the day of the event or the day after, because building the 3D world blocks the page for a moment.
 - `attentionHTML()` keeps chores and good news (`NEWS`) in separate boxes with separate counters.
 - "גל הרחבה": `waveHTML` (editable) and `waveSVG` (read only), stored as `events.data.energy`, five numbers 0 to 100. `norm()` drops anything else. It is saved only after the client touches it.
+- Accounts: `dj_get` returns `account` (`plan`: founder, trial, paid, paused; `trial_ends_at`, `days_left`, `can_create`, `is_owner`, `google`). `acct()` treats a missing account as unlimited, so the page also works with an older server. Only opening a NEW event depends on the plan. Existing events, client links, contracts and the booth never do.
+- Signup: the browser makes the private key (`newKey()`, kept as `newkey` until an answer comes), `dj_signup` opens the account with it, and sending the same key again returns the same account. `openAccount()` stores it and enters the admin. One account per phone. When the places are taken it falls back to `join_request` (waiting list). Seats on the landing page come from `signup_status`, never from a written number.
+- Google (`goGoogle`, `fromGoogle`): only another way to the same private key, through `dj_session` and `dj_link_google`. The button shows only when the provider is on in Supabase Auth and outside in-app browsers. The return is accepted only with the mark this browser made (`?g=`), so a token from anywhere else is ignored. `dj_link_google` never replaces another Google, and `dj_rotate_key` disconnects it. An email user of Supabase Auth opens nothing.
+- Owner screen (`renderOwner`, `owner_*`): for accounts with `is_owner`. It shows who joined and how much they use it, never keys, clients or event contents.
 - `sandbox()`: the in-memory server behind `?try`. A new `dj_*` RPC needs a case there too.
 - `sw.js`: only the app page is cached as `index`. Other pages must never replace it.
 
@@ -40,7 +44,9 @@ Slogan: "פחות וואטסאפ. יותר רחבה." Always answer the owner in
 
 Supabase project ref `vtuyhvbgcwlzwtjlnydb` (free plan).
 
-- Tables `djs`, `events`, `join_requests`. RLS on, no policies. All access goes through `security definer` RPCs gated by a secret: `dj_*` take the admin key, `client_*` the event token, `contract_*` the contract token.
+- Migrations are in `supabase/migrations/`, the way back is in `supabase/rollback/`. The shared DJ page (`directory`) lists full accounts only, and a frozen account has no public page.
+- Every `update` and `delete` inside a function needs a `where` (Supabase refuses the others over the API).
+- Tables `djs`, `events`, `join_requests`, `app_config` (signup switch, cap, trial days), `signup_log` (hashed addresses, two days). RLS on, no policies. All access goes through `security definer` RPCs gated by a secret: `dj_*` take the admin key, `client_*` the event token, `contract_*` the contract token.
 - Saves send `p_base` (the `updated_at` last seen). A mismatch returns `{conflict:true,...}`.
 - Event content is in `events.data` (jsonb): `names, pron, type, date, start, end, venue, city, guests, contact_name, contact_phone, genres[], vibe, moments{}, playlist, must[], nice[], no[], timeline[{id,time,title,note}], energy[5], notes, submitted, submitted_at`.
 - Contracts: `djs.contract_template`, `events.contract` (`text, price, deposit, sent_at, signed{name,sig,at,agreed}`), `events.contract_token`. Signed contracts are immutable in SQL. Lists and `dj_get_event` come without the contract text and the signature image, `contract_get` returns both.
@@ -60,6 +66,6 @@ Supabase project ref `vtuyhvbgcwlzwtjlnydb` (free plan).
 
 ## Open work
 
-- Real login (Google or magic link) next to the secret link, self-signup, billing.
+- Billing. Today the owner marks an account as paid by hand.
 - Lead form with date check on the public profile, quote and deposit in the contract link, freezing event details with the signature.
 - Custom domain.

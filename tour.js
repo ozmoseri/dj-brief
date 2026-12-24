@@ -69,7 +69,7 @@ export function createWorld(canvas,opt={}){
     if(o.cap){const a=add(h,G('hair',()=>new T.SphereGeometry(.192,26,16,0,Math.PI*2,0,Math.PI*.5)),M(o.cap),0,.03,0);a.rotation.x=-.08;const v=add(h,G('brim',()=>new T.CylinderGeometry(.13,.14,.022,24)),M(o.cap),0,.055,.17);v.scale.set(1,1,.85)}
     if(o.phones){const a=add(h,G('arc',()=>new T.TorusGeometry(.2,.02,10,28,Math.PI)),M('#F7F4FF'),0,.02,0);[-1,1].forEach(k=>{const e=cyl(h,.07,.07,.055,PINK,k*.195,0,0,20);e.rotation.z=Math.PI/2})}
     const arm=s=>{const a=grp(b,s*.235,.4,0);cap(a,.055,.3,o.shirt||PINK,0,-.17,0);sph(a,.062,sk,0,-.37,0);a.rotation.z=s*.16;return a};
-    return{g,b,h,l:arm(-1),r:arm(1)};
+    return{g,b,h,m:sm,l:arm(-1),r:arm(1)};
   }
   const DJ={shirt:'#F7F4FF',pants:INK,cap:PINK,phones:1,skin:'#D99A6C',shoes:PINK};
 
@@ -217,8 +217,9 @@ export function createWorld(canvas,opt={}){
     else if(s===1)keys(tall?[[0,0,1.5,6.4,0,1.42,3],[1.7,0,1.62,2.55,0,1.72,-1],[2.6,0,1.52,2.3,0,1.6,-1],[5,0,1.42,2.0,0,1.42,-1],[7,0,1.5,2.35,0,1.52,-1]]:[[0,0,1.5,6.4,0,1.42,3],[1.7,0,1.75,2.7,0,1.72,-1],[3,.25,1.6,2.45,0,1.55,-1],[7,-.2,1.6,2.6,0,1.55,-1]],t);
     else if(s===2)keys(tall?[[0,0,.6,.9,0,.6,.6],[1.5,0,1.5,3.5,0,1.42,-1],[4,.16,1.55,3.6,0,1.62,-1],[7,-.12,1.55,3.75,0,1.6,-1]]:[[0,0,.6,.95,0,.6,.6],[1.5,0,1.7,4.5,.35,1.62,-1],[7,-.3,1.75,4.7,.35,1.66,-1]],t);
     else if(s===3)keys([[0,0,2.0,.02,0,1.98,-.45],[1.9,.62,2.6,3.3,-.06,1.74,-.6],[5.6,.5,2.62,3.45,-.08,1.72,-.6]],t);
-    else if(s===4){const k=io(seg(t,o2.drop-1.5,o2.drop+2.6));partyP.getPoint(k,P);partyL.getPoint(k,L);const d=seg(t,o2.drop+2.6,o2.drop+9);P.x+=Math.sin(d*2.4)*.5;P.y+=d*.1;P.z+=d*.35}
+    else if(s===4){const k=io(seg(t,o2.drop-(o2.quick?1:1.5),o2.drop+(o2.quick?1.5:2.6)));partyP.getPoint(k,P);partyL.getPoint(k,L);const d=seg(t,o2.drop+2.6,o2.drop+9);P.x+=Math.sin(d*2.4)*.5;P.y+=d*.1;P.z+=d*.35}
     else keys(tall?[[0,.1,1.25,.05,.1,1.25,-.3],[1.7,.1,1.62,2.75,.05,1.72,-1],[6,-.06,1.62,2.95,0,1.74,-1]]:[[0,.1,1.25,.1,.1,1.25,-.3],[1.7,.3,1.7,2.7,.1,1.72,-1],[6,-.1,1.7,2.95,.05,1.72,-1]],t);
+    if(o2.cam){P.set(o2.cam[0],o2.cam[1],o2.cam[2]);L.set(o2.cam[3],o2.cam[4],o2.cam[5])}
     if(!opt.film){P.x+=px*.14;P.y+=py*.07}P.x+=Math.sin(T0*.5)*.018;P.y+=Math.sin(T0*.7)*.012;
     const x=o2.exit||0;let v=0,vc=PALE;
     if(x>0&&DIVE[s]){const [m,cc]=DIVE[s](),k=x*x*(3-2*x)*x;m.updateWorldMatrix(true,false);m.getWorldPosition(P2);m.getWorldDirection(Q);L2.copy(P2);P2.addScaledVector(Q,.09);P.lerp(P2,cl(k*1.02));L.lerp(L2,cl(out(x)));v=seg(x,.62,.94);vc=o2.into||cc}
@@ -244,20 +245,22 @@ export function createWorld(canvas,opt={}){
     hemi.color.set(day?'#FFFFFF':'#FFEBD2');hemi.groundColor.set(day?'#C7A98A':'#59483F');hemi.intensity=s===0?1.5:day?1.75:1.0;
     key.color.set(day?'#FFE9C4':'#FFE0BC');key.intensity=day?3.1:s===0?2.1:1.7;key.position.set(day?4.2:-2.6,day?5.2:6,day?4.4:s===0?8:4.6);key.target.position.set(0,.8,s===0?2.5:-.8);
     pA.color.set('#FFB36B');pA.position.set(-.8,1.25,-.5);pA.intensity=day?.6:2.6;pB.color.set(PINK);pB.position.set(0,2.5,-1.3);pC.color.set(TEAL);pC.position.set(2.6,2,.5);pC.intensity=day?0:1.2;
+    if(o2.night){hemi.intensity=.2;hemi.color.set('#8FA0FF');key.intensity=.22;key.color.set('#8FA0FF');pA.intensity=1.5;pB.intensity=0;sky('#0A2B33',9,30)}
     /* door */
     doorT.draw(name+'|'+(o2.typing?Math.floor(T0*2.5)%2:0),shown(),o2.typing&&Math.floor(T0*2.5)%2);o.door.rotation.y=open*1.75;hnd.rotation.x=open;o.seam.material.opacity=.35+pulse*.5;
     /* sign */
     signT.draw('on'+brand(),brand(),1);signOff.draw('off'+brand(),brand(),0);
-    let on=1;if(s===1){const k=t-1.25;on=k<0?0:k<.09?1:k<.2?0:k<.27?.9:k<.42?.05:1}if(s===0)on=0;o.sign.material.opacity=on;o.sign.visible=on>.02;o.sign.scale.setScalar(tall?.86:1);o.signOff.scale.setScalar(tall?.86:1);o.signG.material.opacity=on*(day?.18:.42+pulse*.08);pB.intensity=on*(day?.8:3.6);
+    let on=1;if(s===1){const k=t-1.25;on=k<0?0:k<.09?1:k<.2?0:k<.27?.9:k<.42?.05:1}if(s===0||o2.night)on=0;o.sign.material.opacity=on;o.sign.visible=on>.02;o.sign.scale.setScalar(tall?.86:1);o.signOff.scale.setScalar(tall?.86:1);o.signG.material.opacity=on*(day?.18:.42+pulse*.08);pB.intensity=on*(day?.8:3.6);if(o2.night){o.phs.material.emissiveIntensity=2;pC.color.set('#9FE8C4');pC.position.set(.5,1.2,-.3);pC.intensity=1.6+pulse*1.2}
     if(o2.into){boothT.draw('b16',.4);if(o.lap.s.material.map!==boothT.t)o.lap.s.material.map=boothT.t}else lapT.draw(s===1&&t>5.7||day?'d':'w',s===1&&t>5.7||day?1:0);
     o.spk.forEach(g=>{const b=1+pulse*.02;g.scale.set(b,b,b)});
     /* the DJ */
     const d=o.dj,jump=s===1?Math.abs(Math.sin(seg(t,5.75,7.1)*Math.PI*2))*.17*(1-seg(t,6.7,7.1)):0;d.b.position.y=jump+Math.sin(T0*2)*.006;d.h.rotation.z=Math.sin(T0*Math.PI/BEAT/2)*.06;d.h.rotation.y=s===1&&t>2&&t<4.4?.55:.12;
     const hi=s===1&&t>5.7&&t<7.4,wave=s===1&&t>1&&t<2.2;d.r.rotation.z=mix(d.r.rotation.z,hi?2.75:day?.3:.2,.2);d.l.rotation.z=hi||wave?-2.7+Math.sin(T0*11)*.18*(wave?1.6:.5):-.18;d.r.rotation.x=day?-1.25+Math.sin(T0*1.4)*.1:0;o.mug.visible=day;
     if(opt.film&&hi)d.r.rotation.z=2.75;else if(opt.film&&!day)d.r.rotation.z=.2;
+    d.m.rotation.z=o2.night?0:Math.PI;d.m.position.y=o2.night?-.095:-.05;if(o2.night){d.h.rotation.x=.16;d.h.rotation.z=-.1}else d.h.rotation.x=0;
     /* messages */
     const buzz=s===1&&t>1.7&&t<4.1;o.ph.rotation.z=buzz?Math.sin(T0*70)*.05:0;o.ph.position.y=.83+(buzz?Math.abs(Math.sin(T0*40))*.012:0);o.phs.material.emissiveIntensity=buzz?1.3:.5;
-    o.bub.forEach((b,i)=>{const a=1.75+i*.27,k=back(seg(t,a,a+.4)),x=seg(t,3.95+i*.03,4.35+i*.03),e=x*x*x;b.g.visible=s===1&&k>.01&&x<1;if(!b.g.visible)return;b.g.position.set(mix(mix(.5,b.x,k),0,e),mix(mix(.95,b.y,k),1.6,e),mix(b.z,.3,e));b.g.scale.setScalar(Math.max(.001,k*(1-e*.92)));b.g.rotation.z=b.r*(1-e)+Math.sin(T0*3+i)*.018;b.m.opacity=1-e*.6});
+    o.bub.forEach((b,i)=>{const a=1.75+i*.27,k=back(seg(t,a,a+.4)),x=seg(t,3.95+i*.03,4.35+i*.03),e=x*x*x;b.g.visible=s===1&&k>.01&&x<1&&!o2.plain;if(!b.g.visible)return;b.g.position.set(mix(mix(.5,b.x,k),0,e),mix(mix(.95,b.y,k),1.6,e),mix(b.z,.3,e));b.g.scale.setScalar(Math.max(.001,k*(1-e*.92)));b.g.rotation.z=b.r*(1-e)+Math.sin(T0*3+i)*.018;b.m.opacity=1-e*.6});
     const lk=s===1?back(seg(t,4.28,4.7))*(1-out(seg(t,5.0,5.35))):0;show(o.link,lk);o.link.position.y=1.6+Math.sin(T0*3)*.012;o.linkG.visible=lk>.01;o.linkG.material.opacity=lk*.55;
     /* contract */
     const pk=s===1?back(seg(t,4.95,5.45)):0;show(o.pap,pk);if(pk>0){const sig=out(seg(t,5.35,5.85));papT.draw('p'+Math.round(sig*14),sig);const th=seg(t,5.95,6.12),hit=t>6.12?Math.exp(-(t-6.12)*7)*Math.sin((t-6.12)*42):0;o.stamp.visible=t>5.95;o.stamp.scale.setScalar(mix(2.6,1,th*th));o.stamp.material.opacity=th;o.stamp.rotation.z=.2;o.pap.rotation.z=-.045+hit*.05;o.pap.rotation.y=Math.sin(T0*.9)*.07;o.pap.position.y=1.32+Math.sin(T0*1.3)*.012;
@@ -312,13 +315,13 @@ export function createWorld(canvas,opt={}){
   }
   let frameN=0;
 
-  return{frame,resize,setName(n){name=(n||'').trim().slice(0,24)},pointer(x,y){px=x;py=y},shadows(v){R.shadowMap.enabled=v;Object.values(mats).forEach(m=>{m.needsUpdate=true});key.castShadow=v},warm(){[0,1,2,3].forEach(s=>{O.visible=s<2;C.visible=s===2;H.visible=s===3;R.compile(scene,cam)})},R,
+  return{tex:{form:formT,booth:boothT,lap:lapT,story:storyT},parts:{couple:c,office:o,hall:h},frame,resize,setName(n){name=(n||'').trim().slice(0,24)},pointer(x,y){px=x;py=y},shadows(v){R.shadowMap.enabled=v;Object.values(mats).forEach(m=>{m.needsUpdate=true});key.castShadow=v},warm(){[0,1,2,3].forEach(s=>{O.visible=s<2;C.visible=s===2;H.visible=s===3;R.compile(scene,cam)})},R,
     dispose(){junk.forEach(t=>t.dispose());scene.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose()});if(scene.environment)scene.environment.dispose();R.dispose();R.forceContextLoss&&R.forceContextLoss()}};
 }
 
 /* ================= sound: made here, never downloaded. The same notes serve the tour and the film ================= */
 const hz=m=>440*Math.pow(2,(m-69)/12),CH=[[57,60,64,67],[53,57,60,64],[60,64,67,71],[55,59,62,67]],RT=[33,29,36,31],HOOK={0:76,3:74,6:72,8:69,11:72,14:74};
-function band(x,dest){
+export function band(x,dest){
   const f=x.createBiquadFilter(),g=x.createGain(),fx=x.createGain(),dl=x.createDelay(1),fb=x.createGain(),lim=x.createDynamicsCompressor();
   f.type='lowpass';f.frequency.value=260;f.Q.value=.6;g.gain.value=.62;fx.gain.value=.5;dl.delayTime.value=BEAT*.75;fb.gain.value=.28;f.connect(g);dl.connect(fb);fb.connect(dl);dl.connect(g);fx.connect(lim);g.connect(lim);lim.connect(dest);
   const nb=x.createBuffer(1,x.sampleRate,x.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
