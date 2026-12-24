@@ -1324,7 +1324,7 @@ function renderHome(){
 }
 function renderSettings(){
   const d=S.dj;
-  app.innerHTML='<div class="wrap"><div class="top"><button class="btn quiet" data-act="back">חזרה לאירועים</button></div><h2>הגדרות המותג</h2><p class="sub">כך הלקוחות יראו אותך בטופס וב-PDF.</p>'+
+  app.innerHTML='<div class="wrap"><div class="top"><button class="btn quiet" data-act="back">חזרה לאירועים</button>'+(SBX?'':'<button class="btn sm ghost" data-act="logout">יציאה מהחשבון</button>')+'</div><h2>הגדרות המותג</h2><p class="sub">כך הלקוחות יראו אותך בטופס וב-PDF.</p>'+
   '<div class="field"><label for="s_brand">שם המותג</label><input type="text" id="s_brand" dir="auto" value="'+esc(d.brand_name)+'"></div>'+
   '<div class="field"><label for="s_phone">טלפון לוואטסאפ</label><input type="tel" id="s_phone" dir="ltr" value="'+esc(d.phone||'')+'"><div class="hint">הלקוחות יוכלו לפנות אליך מהטופס.</div></div>'+
   '<div class="field"><label for="s_accent">צבע מוביל</label><input type="color" id="s_accent" value="'+esc(d.accent)+'"></div>'+
@@ -1339,9 +1339,9 @@ function renderSettings(){
   '<label class="sw"><input type="checkbox" id="p_listed"'+(d.listed?' checked':'')+'><span>להופיע בעמוד ה-DJs הציבורי של סגרנו אירוע</span></label>'+(acct().plan==='trial'?'<p class="hint">בחודש הניסיון הדף האישי שלך פתוח לכל מי שמקבל את הקישור. בעמוד הציבורי מופיעים אחרי שממשיכים.</p>':'')+
   '<div class="actions"><button class="btn accent" data-act="savepublic">שמירת הדף האישי</button>'+(d.slug?'<a class="btn ghost" target="_blank" rel="noopener" href="'+profLink(d.slug)+'">צפייה בדף</a>':'')+'</div>'+
   ('contract_template' in d?'<h2>החוזה שלי</h2><p class="sub">נוסח החוזה שנשלח ללקוחות לחתימה.</p><div class="actions"><button class="btn ghost" data-act="tpl">עריכת נוסח החוזה</button></div>':'')+
-  (S.account?'<h2>החשבון</h2><p class="sub">'+planText()+'</p>'+(acct().can_create?'':goOn())+(acct().is_owner?'<div class="actions"><button class="btn accent" data-act="owner">מי נרשם</button></div>':'')+
+  (S.account?'<h2>החשבון</h2><p class="sub">פתוח כאן: <strong dir="auto">'+esc(d.brand_name||'ללא שם')+'</strong></p><p class="sub">'+planText()+'</p>'+(acct().can_create?'':goOn())+(acct().is_owner?'<div class="actions"><button class="btn accent" data-act="owner">מי נרשם</button></div>':'')+
     (acct().google?'<p class="sub">מחובר ל-Google'+(acct().google_email?' (<span class="ltr">'+esc(acct().google_email)+'</span>)':'')+', אפשר להיכנס איתו מכל מכשיר. <button class="btn quiet" data-act="gunlink">ניתוק</button></p>':'<div data-g="link"></div>'):'')+
-  '<h3>קישור הניהול שלך</h3><p class="sub">הקישור הזה הוא המפתח לכל האירועים. אל תשתפו אותו עם לקוחות. </p><div class="actions"><button class="btn accent" data-act="homeview">איך שומרים את הכניסה</button><button class="btn ghost" data-act="copyadmin">העתקת קישור הניהול</button><button class="btn danger" data-act="rotate">החלפת הקישור</button></div><p class="sub">אם הקישור הגיע למישהו אחר, החלפה מבטלת אותו ויוצרת חדש. גם חיבור Google מתנתק, ואפשר לחבר מחדש.</p><p class="sub"><button class="btn quiet" data-act="logout">יציאה מהניהול במכשיר הזה</button></p><p class="sub"><button class="btn quiet" data-act="howon">להציג שוב את "איך זה עובד"</button></p></div>';
+  '<h3>קישור הניהול שלך</h3><p class="sub">הקישור הזה הוא המפתח לכל האירועים. אל תשתפו אותו עם לקוחות. </p><div class="actions"><button class="btn accent" data-act="homeview">איך שומרים את הכניסה</button><button class="btn ghost" data-act="copyadmin">העתקת קישור הניהול</button><button class="btn danger" data-act="rotate">החלפת הקישור</button></div><p class="sub">אם הקישור הגיע למישהו אחר, החלפה מבטלת אותו ויוצרת חדש. גם חיבור Google מתנתק, ואפשר לחבר מחדש.</p><div class="actions"><button class="btn ghost" data-act="logout">יציאה מהחשבון במכשיר הזה</button></div><p class="sub"><button class="btn quiet" data-act="howon">להציג שוב את "איך זה עובד"</button></p></div>';
 }
 
 function stepsHTML(n){
@@ -1819,7 +1819,7 @@ app.addEventListener('focusout',e=>{
 });
 app.addEventListener('submit',e=>{if(e.target.id==='loginf'){e.preventDefault();login($('#l_key').value)}});
 const unsavedForm=()=>[...app.querySelectorAll('#ct_tpl,#s_brand,#s_phone,#s_accent,#p_tag,#p_area,#p_ig,#r_text,#ct_name,#j_name,#j_phone,#j_brand,#n_names,#n_phone')].some(x=>x.value.toLowerCase()!==x.defaultValue.toLowerCase())||!!S.pendingLogo;
-const APP_VER=33;
+const APP_VER=34;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
@@ -1885,7 +1885,7 @@ app.addEventListener('click',async e=>{
         if(S.key&&S.mode!=='admin'){location.reload();break} // the account is open, only the first load failed
         b.disabled=false;toast({bad_phone:'מספר הטלפון לא נראה תקין',busy:'יש הרבה הרשמות כרגע. נסו שוב עוד מעט',google_taken:'ל-Google הזה כבר יש חשבון. נכנסים איתו למטה'}[err.message]||'השליחה נכשלה. בדקו את החיבור ונסו שוב')}
       break}
-    case 'google':goGoogle(b.dataset.k);break;
+    case 'google':if(b.dataset.k==='link'&&!confirm('לחבר את Google לחשבון '+((S.dj&&S.dj.brand_name)||'')+'? מי שנכנס עם ה-Google הזה ייכנס לחשבון הזה.'))break;goGoogle(b.dataset.k);break;
     case 'gunlink':if(confirm('לנתק את Google? אחרי זה נכנסים רק עם הקישור האישי.')){try{await rpc('dj_unlink_google',{p_key:S.key});S.account.google=false;render()}catch(_){toast('לא הצלחנו. בדקו את החיבור')}}break;
     case 'owner':S.view='owner';nav(true);S.owner=null;S.ownerErr=false;render();scrollTo(0,0);break;
     case 'oset':{const d=S.owner.djs.find(x=>x.id===b.dataset.id),v=b.dataset.v;if(!d||(v==='paused'&&!confirm('להקפיא את '+(d.brand||d.name)+'? האירועים הקיימים שלו ימשיכו לעבוד, רק לא יוכל לפתוח חדשים.')))break;b.disabled=true;
@@ -1951,7 +1951,7 @@ app.addEventListener('click',async e=>{
     case 'nudge':ls.set('hush_'+b.dataset.k+'_'+b.dataset.id,Date.now());setTimeout(()=>{if(S.view==='list'||S.view==='reviews'){render();toast('אם זה עדיין יחכה, נזכיר שוב בעוד יומיים')}},600);break;
     case 'homeview':S.view='home';nav(true);render();scrollTo(0,0);break;
     case 'safeok':ls.set('safe_ok','1');if(!b.dataset.stay)render();else if(SBX){e.preventDefault();toast('בניהול אמיתי הקישור האישי היה נשלח אליך')}break;
-    case 'logout':if(confirm('לצאת מהניהול במכשיר הזה? כדי לחזור צריך את קישור הניהול. ודאו שהוא שמור אצלכם.')){if(SBX){location.href=location.origin+BASE+'?l';break}if(ls.keys('pend_a_').length&&!confirm('יש שינויים שעוד לא נשמרו בשרת והם יימחקו. לצאת בכל זאת?'))break;['djkey','dj_cache'].concat(ls.keys('pend_a_'),ls.keys('ctd_'),ls.keys('played_')).forEach(ls.del);location.href=location.origin+BASE+'?l'}break;
+    case 'logout':if(confirm('לצאת מהחשבון '+((S.dj&&S.dj.brand_name)||'')+' במכשיר הזה? '+(acct().google?'אפשר לחזור עם Google או עם קישור הניהול.':'כדי לחזור צריך את קישור הניהול. ודאו שהוא שמור אצלכם.'))){if(SBX){location.href=location.origin+BASE+'?l';break}if(ls.keys('pend_a_').length&&!confirm('יש שינויים שעוד לא נשמרו בשרת והם יימחקו. לצאת בכל זאת?'))break;['djkey','dj_cache'].concat(ls.keys('pend_a_'),ls.keys('ctd_'),ls.keys('played_')).forEach(ls.del);location.href=location.origin+BASE+'?l'}break;
     case 'gologin':setTimeout(()=>{const i=$('#l_key');i&&i.focus({preventScroll:true})},60);break;
     case 'played':{
       const p=played(ev),k=b.dataset.s,on=!p.has(k);if(on)p.add(k);else p.delete(k);ls.set('played_'+ev.id,JSON.stringify([...p]));
