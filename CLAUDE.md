@@ -67,7 +67,8 @@ Supabase project ref `vtuyhvbgcwlzwtjlnydb` (free plan).
 ## Update 2026-12-24 (v32, Google sign-in without a secret)
 
 - `goGoogle()` sends the person to Google with `response_type=id_token` and a hashed nonce, and `fromGoogle()` exchanges the id_token at `/auth/v1/token?grant_type=id_token`. No client secret is used or stored anywhere.
-- To switch it on: create an OAuth client (type Web, origin `https://ozmoseri.github.io`, redirect `https://ozmoseri.github.io/dj-brief/`), put its public client id in `GCID` in `index.html`, and list the same id under Google in Supabase Auth. Turn the Email provider off there.
+- The Google Cloud project is `sagarnu-irua` (business account, published, basic scopes only, no logo so no review). Redirect: `https://ozmoseri.github.io/dj-brief/`. A new domain needs a new origin and redirect there.
+- The button shows only when Supabase Auth reports Google as enabled: Authentication, Providers, Google, with the id from `GCID` under Client IDs. No secret is needed. Turn the Email provider off there.
 - With an empty `GCID` the button is hidden everywhere.
 
 ## Open work

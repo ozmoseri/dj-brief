@@ -1159,7 +1159,7 @@ async function openAccount(key){
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 /* ---------- Google: only another way to the same private link. The button shows when the project has it switched on ---------- */
 const INAPP=/Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(navigator.userAgent); // Google refuses to sign in inside other apps
-const GCID=''; // the public OAuth client id. Empty means no Google button anywhere
+const GCID='216976451152-t5eottq3bshia3b9k8s3i38src8n57cu.apps.googleusercontent.com'; // the public OAuth client id. Empty means no Google button anywhere
 async function googleOn(){
   if(!GCID||SBX||INAPP) return false;if(S.gOn!=null) return S.gOn;
   try{const r=await fetch(SUPA+'/auth/v1/settings',{headers:{apikey:KEY}});S.gOn=r.ok&&!!((await r.json()).external||{}).google}catch(_){return false}
