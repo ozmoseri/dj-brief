@@ -68,7 +68,7 @@ Supabase project ref `vtuyhvbgcwlzwtjlnydb` (free plan).
 
 - `goGoogle()` sends the person to Google with `response_type=id_token` and a hashed nonce, and `fromGoogle()` exchanges the id_token at `/auth/v1/token?grant_type=id_token`. No client secret is used or stored anywhere.
 - The Google Cloud project is `sagarnu-irua` (business account, published, basic scopes only, no logo so no review). Redirect: `https://ozmoseri.github.io/dj-brief/`. A new domain needs a new origin and redirect there.
-- The button shows only when Supabase Auth reports Google as enabled: Authentication, Providers, Google, with the id from `GCID` under Client IDs. No secret is needed. Turn the Email provider off there.
+- The button shows only when Supabase Auth reports Google as enabled: Authentication, Providers, Google, with the id from `GCID` under Client IDs. The app never uses a secret. Live and checked end to end on 2026-12-24: new person, returning person on a clean browser, disconnect and connect from settings. The Email provider can be turned off there, nothing uses it.
 - With an empty `GCID` the button is hidden everywhere.
 
 ## Open work
