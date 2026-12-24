@@ -1125,8 +1125,8 @@ function renderLanding(){
   '<section class="lprice" id="price"><h2>20 מקומות ראשונים</h2><p class="big"><b>החודש הראשון עלינו</b></p><p>אחר כך <span dir="ltr">39 ₪</span> לחודש למצטרפים הראשונים, במקום <span dir="ltr">69 ₪</span>. בלי התחייבות ובלי כרטיס אשראי. לא יורד שום תשלום לבד.</p><p class="seats" id="seats" aria-live="polite"></p></section>'+
   '<section class="card" id="join">'+(S.key?'<h2>החשבון שלכם פתוח כאן</h2><p class="hint">אתם כבר מחוברים במכשיר הזה.</p><div class="actions"><a class="btn accent" href="'+home+'">לניהול שלי</a></div>':
   S.joined?'<h2>שמרנו אתכם ברשימה</h2><p class="ok">המקומות הראשונים נתפסו. נחזור אליכם בוואטסאפ כשנפתח עוד.</p><p class="hint">בינתיים אפשר לשחק עם הניהול לדוגמה ולראות איך האירוע הבא שלכם ייראה.</p><div class="actions"><button class="btn accent" data-act="tour">להיכנס למשרד</button><a class="btn ghost" href="'+home+'?try">לניהול לדוגמה</a></div>':
-  '<h2>פותחים חשבון</h2><p class="hint">חצי דקה, והמשרד שלכם פתוח. החודש הראשון עלינו.</p>'+(S.gtoken?'<p class="ok">מחובר ל-Google. נשארו כמה פרטים ואתם בפנים.</p>':'')+
-  (S.joinAsk?'<div class="jmsg" id="jmsg" role="alert"><p><strong>כבר יש חשבון עם הטלפון הזה.</strong> נכנסים אליו עם הקישור האישי. אין לכם אותו? כתבו לנו ונעזור.</p><div class="actions"><button class="btn sm accent" data-act="gologin">כניסה לחשבון</button><a class="btn sm ghost" href="mailto:'+MAIL+'?subject='+encodeURIComponent('לא מוצאים את קישור הניהול')+'">לכתוב לנו</a></div></div>':'')+
+  '<h2>פותחים חשבון</h2><p class="hint">חצי דקה, והמשרד שלכם פתוח. החודש הראשון עלינו.</p>'+(S.gtoken?'<p class="ok">מחובר ל-Google. נשארו כמה פרטים ואתם בפנים.</p>'+(S.joinAsk?'':'<div class="jmsg" id="ghave"><p><strong>כבר פתחתם כאן חשבון?</strong> אל תירשמו שוב. נכנסים פעם אחת עם קישור הניהול, ו-Google יתחבר אליו לבד.</p><div class="actions"><button type="button" class="btn sm ghost" data-act="gologin">יש לי כבר חשבון</button></div></div>'):'')+
+  (S.joinAsk?'<div class="jmsg" id="jmsg" role="alert"><p><strong>כבר יש חשבון עם הטלפון הזה'+(S.gtoken?', והוא עוד לא מחובר ל-Google הזה':'')+'.</strong> נכנסים אליו '+(S.gtoken?'פעם אחת עם קישור הניהול, ו-Google יתחבר לבד':'עם הקישור האישי')+'. אין לכם אותו? כתבו לנו ונעזור.</p><div class="actions"><button class="btn sm accent" data-act="gologin">כניסה לחשבון</button><a class="btn sm ghost" href="mailto:'+MAIL+'?subject='+encodeURIComponent('לא מוצאים את קישור הניהול')+'">לכתוב לנו</a></div></div>':'')+
   '<div class="field"><label for="j_name">שם</label><input type="text" id="j_name" autocomplete="name" maxlength="80" value="'+esc(S.jf&&S.jf.n||S.gname||'')+'"></div>'+
   '<div class="field"><label for="j_phone">טלפון</label><input type="tel" id="j_phone" autocomplete="tel" dir="ltr" maxlength="20" value="'+esc(S.jf&&S.jf.p||'')+'"></div>'+
   '<div class="field"><label for="j_brand">שם המותג שלכם</label><input type="text" id="j_brand" maxlength="80" value="'+esc(S.jf&&S.jf.br||S.tourName||'')+'"><div class="hint">למשל DJ ישראל ישראלי. אפשר לשנות אחר כך.</div></div>'+
@@ -1134,7 +1134,7 @@ function renderLanding(){
   '<button class="btn accent" data-act="join">לפתוח את המשרד שלי</button>')+
   '</section>'+
   '<section class="card" id="login"><h2>כבר יש לכם חשבון?</h2><p class="hint">מדביקים כאן את קישור הניהול האישי ששמרתם. הוא נראה בערך כך: <span class="ltr">ozmoseri.github.io/dj-brief/#k=…</span></p>'+
-  ''+(S.key?'':'<div data-g="in"></div>')+'<form id="loginf"><input type="text" name="username" autocomplete="username" value="סגרנו אירוע" hidden><div class="field"><label for="l_key">קישור הניהול</label><input type="password" id="l_key" name="password" autocomplete="current-password" dir="ltr"></div><p class="bad" id="l_err" role="alert"></p><button class="btn accent" type="submit">כניסה לניהול</button></form>'+
+  ''+(S.gtoken?'<p class="ok">אחרי הכניסה נחבר לחשבון את ה-Google שבחרתם, ומהפעם הבאה מספיק הוא.</p>':S.key?'':'<div data-g="in"></div>')+'<form id="loginf"><input type="text" name="username" autocomplete="username" value="סגרנו אירוע" hidden><div class="field"><label for="l_key">קישור הניהול</label><input type="password" id="l_key" name="password" autocomplete="current-password" dir="ltr"></div><p class="bad" id="l_err" role="alert"></p><button class="btn accent" type="submit">כניסה לניהול</button></form>'+
   '<p class="hint">לא מוצאים את הקישור? כתבו לנו ל-<a href="mailto:sagarnu.irua@gmail.com" dir="ltr">sagarnu.irua@gmail.com</a>. לקוח שקיבל קישור מה-DJ נכנס ישר דרכו.</p></section>'+
   '<p class="lfoot"><a href="privacy.html">פרטיות ותנאים</a>. יצירת קשר: <a href="mailto:sagarnu.irua@gmail.com" dir="ltr">sagarnu.irua@gmail.com</a>, <a href="https://instagram.com/sagarnu.irua" target="_blank" rel="noopener" dir="ltr">@sagarnu.irua</a></p></div>';
 }
@@ -1204,7 +1204,10 @@ async function login(v){ // paste the management link again after the browser fo
   const m=/[#&?]k=([A-Za-z0-9]{20,64})/.exec(v)||/^\s*([A-Za-z0-9]{20,64})\s*$/.exec(v),err=t=>{const e=$('#l_err');if(e)e.textContent=t};
   if(!m){err(/[?&](e|c|r)=/.test(v)?'זה קישור של לקוח. צריך את קישור הניהול האישי שלכם.':'זה לא נראה כמו קישור ניהול. העתיקו את כולו, כולל החלק שאחרי הסולמית.');return}
   const b=$('#loginf button');if(b) b.disabled=true;
-  try{S.key=m[1];await loadAdmin();ls.set('djkey',m[1]);S.mode='admin';S.view='list';S.badKey=false;history.replaceState(null,'',BASE);nav();render();scrollTo(0,0)}
+  try{S.key=m[1];await loadAdmin();ls.set('djkey',m[1]);
+    const g=S.gtoken;S.gtoken=S.joinAsk=S.jf=null; // came from Google a moment ago: connect it to this account
+    if(g&&!acct().google)try{await rpc('dj_link_google',{p_key:S.key},g);if(S.account)S.account.google=true;S.later='מחובר ל-Google. מהפעם הבאה נכנסים איתו'}catch(e){S.later=e.message==='google_taken'?'נכנסתם. ה-Google שבחרתם כבר מחובר לחשבון אחר':'נכנסתם. את Google אפשר לחבר בהגדרות'}
+    S.mode='admin';S.view='list';S.badKey=false;history.replaceState(null,'',BASE);nav();render();scrollTo(0,0)}
   catch(e){S.key=null;if(b)b.disabled=false;err(e.message==='unauthorized'?'הקישור הזה לא פעיל. אם החלפתם קישור, צריך את החדש.':'אין חיבור כרגע. נסו שוב בעוד רגע.')}
 }
 
@@ -1819,7 +1822,7 @@ app.addEventListener('focusout',e=>{
 });
 app.addEventListener('submit',e=>{if(e.target.id==='loginf'){e.preventDefault();login($('#l_key').value)}});
 const unsavedForm=()=>[...app.querySelectorAll('#ct_tpl,#s_brand,#s_phone,#s_accent,#p_tag,#p_area,#p_ig,#r_text,#ct_name,#j_name,#j_phone,#j_brand,#n_names,#n_phone')].some(x=>x.value.toLowerCase()!==x.defaultValue.toLowerCase())||!!S.pendingLogo;
-const APP_VER=34;
+const APP_VER=35;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
@@ -1952,7 +1955,7 @@ app.addEventListener('click',async e=>{
     case 'homeview':S.view='home';nav(true);render();scrollTo(0,0);break;
     case 'safeok':ls.set('safe_ok','1');if(!b.dataset.stay)render();else if(SBX){e.preventDefault();toast('בניהול אמיתי הקישור האישי היה נשלח אליך')}break;
     case 'logout':if(confirm('לצאת מהחשבון '+((S.dj&&S.dj.brand_name)||'')+' במכשיר הזה? '+(acct().google?'אפשר לחזור עם Google או עם קישור הניהול.':'כדי לחזור צריך את קישור הניהול. ודאו שהוא שמור אצלכם.'))){if(SBX){location.href=location.origin+BASE+'?l';break}if(ls.keys('pend_a_').length&&!confirm('יש שינויים שעוד לא נשמרו בשרת והם יימחקו. לצאת בכל זאת?'))break;['djkey','dj_cache'].concat(ls.keys('pend_a_'),ls.keys('ctd_'),ls.keys('played_')).forEach(ls.del);location.href=location.origin+BASE+'?l'}break;
-    case 'gologin':setTimeout(()=>{const i=$('#l_key');i&&i.focus({preventScroll:true})},60);break;
+    case 'gologin':{const l=$('#login');if(l&&b.tagName==='BUTTON')l.scrollIntoView({block:'start'});setTimeout(()=>{const i=$('#l_key');i&&i.focus({preventScroll:true})},60);break}
     case 'played':{
       const p=played(ev),k=b.dataset.s,on=!p.has(k);if(on)p.add(k);else p.delete(k);ls.set('played_'+ev.id,JSON.stringify([...p]));
       document.querySelectorAll('.booth .pl').forEach(x=>{if(x.dataset.s===k){x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});boothLeft();if(on&&navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
