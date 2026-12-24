@@ -668,7 +668,7 @@ async function pull(){
   if(S.demo||document.hidden) return;
   if(S.mode==='admin'&&(S.view==='list'||S.view==='reviews')){
     drain();if(++ticks%3||SBX) return;
-    try{const was=JSON.stringify([S.events,S.trash]);await loadAdmin();if((S.view==='list'||S.view==='reviews')&&!busyTyping()&&JSON.stringify([S.events,S.trash])!==was)render()}catch(_){}
+    try{const now=()=>JSON.stringify([S.events,S.trash])+uiStamp(),was=now();await loadAdmin();if((S.view==='list'||S.view==='reviews')&&!busyTyping()&&now()!==was)render()}catch(_){}
     return;
   }
   if(!S.ev||dirty||saving) return;
@@ -694,7 +694,7 @@ window.addEventListener('pagehide',()=>{commitFields();if(dirty)keepPending()});
 window.addEventListener('beforeunload',e=>{commitFields();if(dirty){keepPending();flush();if(!S.demo){e.preventDefault();e.returnValue=''}}});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){commitFields();if(dirty){clearTimeout(saveTimer);flush()}return}
-  pull();
+  ticks=2;pull(); // back on this screen: refresh now, not in the next round
   if(S.view==='booth'&&navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>S.wake=w).catch(()=>{});
 });
 if('serviceWorker' in navigator) navigator.serviceWorker.register(BASE+'sw.js').catch(()=>{});
@@ -815,8 +815,9 @@ async function boot(){
   render();
 }
 async function loadAdmin(){
-  const r=await rpc('dj_get',{p_key:S.key});
+  const rev=uiRev,r=await rpc('dj_get',{p_key:S.key});
   S.dj=r.dj;S.brand=r.dj;S.events=r.events.map(e=>overlay((e.data=norm(e.data),e)));S.trash=r.trash||[];S.account=r.account||null;setAccent(r.dj.accent);
+  uiApply(r.ui,rev);uiFlush();
   S.offline=false;S.syncedAt=Date.now();cacheNow();
   document.title=(r.dj.brand_name||'DJ')+' | ניהול אירועים';
 }
@@ -1239,6 +1240,25 @@ function waText(kind,e){
 }
 const closed=(k,id,sig)=>ls.get('off_'+k+'_'+id)===sig;
 const closedKeys=()=>{const ids=new Set((S.events||[]).map(e=>String(e.id)));return ls.keys('off_').filter(k=>ids.has(k.slice(k.indexOf('_',4)+1)))};
+/* screen choices (closed alerts, days left): kept on the device so they work offline, and in the account so every device shows the same */
+let uiRev=0,uiBusy=false;
+const uiTag=()=>String(S.key||'').slice(0,8),uiPend=()=>{const p=jget('ui_pend');return p&&p.k===uiTag()?p.set:{}},uiStamp=()=>JSON.stringify([daysOn(),closedKeys().sort().map(k=>k+ls.get(k))]);
+function uiPut(set){
+  Object.keys(set).forEach(k=>set[k]==null?ls.del(k):ls.set(k,set[k]));if(SBX) return;
+  uiRev++;ls.set('ui_pend',JSON.stringify({k:uiTag(),set:Object.assign(uiPend(),set)}));uiFlush();
+}
+async function uiFlush(){
+  const p=uiPend();if(SBX||uiBusy||!S.key||!Object.keys(p).length) return;
+  uiBusy=true;let done=false;
+  try{await rpc('dj_ui_set',{p_key:S.key,p_set:p});done=true;uiRev++;const q=uiPend();Object.keys(p).forEach(k=>{if(q[k]===p[k])delete q[k]});if(Object.keys(q).length)ls.set('ui_pend',JSON.stringify({k:uiTag(),set:q}));else ls.del('ui_pend')}catch(_){} // offline: stays on the device and goes out with the next refresh
+  uiBusy=false;if(done) uiFlush();
+}
+function uiApply(ui,rev){ // what the account holds wins, except choices made here that did not go out yet
+  if(!ui||SBX||rev!==uiRev) return;
+  if(!ls.get('ui_sync')){ls.set('ui_sync','1');const up={};closedKeys().concat('days_on').forEach(k=>{const v=ls.get(k);if(v!=null&&!(k in ui))up[k]=v});if(Object.keys(up).length)uiPut(up)} // choices from before they were kept in the account
+  const want=Object.assign({},ui,uiPend());
+  closedKeys().concat('days_on').forEach(k=>{if(want[k]==null)ls.del(k)});Object.keys(want).forEach(k=>{if(want[k]!=null)ls.set(k,want[k])});
+}
 function attention(){
   const out=[],byDay={};out.hid=0;
   S.events.forEach(e=>{
@@ -1342,7 +1362,7 @@ function renderSettings(){
   '<div class="field"><label for="s_logo">לוגו</label>'+(d.logo?'<div style="margin-bottom:10px">'+brandHTML(d)+'</div>':'<div class="hint" style="margin:0 0 10px">בלי קובץ לוגו מוצג סימן שנבנה משם המותג:</div><div style="margin-bottom:10px">'+brandHTML(d)+'</div>')+
   '<input type="file" id="s_logo" accept="image/*">'+(d.logo?' <button class="btn quiet" data-act="rmlogo">הסרת הלוגו</button>':'')+'</div>'+
   '<div class="actions"><button class="btn accent" data-act="savesettings">שמירת הגדרות</button></div>'+
-  '<h2>דף האירועים</h2><p class="sub">מה מוצג לך ברשימה. נשמר במכשיר הזה.</p><label class="sw"><input type="checkbox" data-act="dayson"'+(daysOn()?' checked':'')+'><span>להציג כמה ימים נשארו עד האירוע</span></label>'+
+  '<h2>דף האירועים</h2><p class="sub">מה מוצג לך ברשימה. נשמר בחשבון, אז זה זהה בטלפון ובמחשב.</p><label class="sw"><input type="checkbox" data-act="dayson"'+(daysOn()?' checked':'')+'><span>להציג כמה ימים נשארו עד האירוע</span></label>'+
   (closedKeys().length?'<div class="actions"><button class="btn ghost" data-act="attback">להחזיר התראות שסגרתי ('+closedKeys().length+')</button></div>':'')+
   (d.slug?'<h2>הקישורים שלי</h2><div class="links"><div class="lk"><div><strong>הדף האישי שלי</strong><span>המותג, הביקורות וכפתור לבדיקת תאריך. את זה שמים בביו ושולחים למי שמתעניין.</span></div><div class="actions"><button class="btn sm accent" data-act="copyprofile">העתקה</button></div></div><div class="lk"><div><strong>קישור ללקוח</strong><span>נפרד לכל אירוע. נכנסים לאירוע ושולחים משם.</span></div></div></div>':'')+
   '<h2>הדף האישי שלי</h2><p class="sub">מה שמתעניינים רואים בדף הציבורי שלך, לצד הביקורות.</p>'+
@@ -1832,7 +1852,7 @@ app.addEventListener('focusout',e=>{
 });
 app.addEventListener('submit',e=>{if(e.target.id==='loginf'){e.preventDefault();login($('#l_key').value)}});
 const unsavedForm=()=>[...app.querySelectorAll('#ct_tpl,#s_brand,#s_phone,#s_accent,#p_tag,#p_area,#p_ig,#r_text,#ct_name,#j_name,#j_phone,#j_brand,#n_names,#n_phone')].some(x=>x.value.toLowerCase()!==x.defaultValue.toLowerCase())||!!S.pendingLogo;
-const APP_VER=36;
+const APP_VER=37;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
@@ -1950,9 +1970,9 @@ app.addEventListener('click',async e=>{
       pull();break}
     case 'back':if(S.view==='event'||S.view==='booth')await leaveEvent();S.view='list';S.pendingLogo=false;nav(true);render();scrollTo(0,0);try{await loadAdmin();if(S.view==='list')render()}catch(_){ }break;
     case 'reviews':if(S.ev)await leaveEvent();S.view='reviews';nav(true);render();scrollTo(0,0);break;
-    case 'attoff':{const k='off_'+b.dataset.k+'_'+b.dataset.id,at=[...document.querySelectorAll('.att .x')].indexOf(b);ls.set(k,b.dataset.s);render();const xs=document.querySelectorAll('.att .x'),nx=xs[Math.min(at,xs.length-1)];if(nx)nx.focus({preventScroll:true});toast('ההתראה נסגרה','ביטול',()=>{ls.del(k);if(S.view==='list')render()});break}
-    case 'attback':closedKeys().forEach(ls.del);b.closest('.actions').remove();toast('ההתראות חזרו לדף האירועים');break;
-    case 'dayson':ls.set('days_on',b.checked?'1':'0');toast(b.checked?'מספר הימים יוצג':'מספר הימים מוסתר');break;
+    case 'attoff':{const k='off_'+b.dataset.k+'_'+b.dataset.id,at=[...document.querySelectorAll('.att .x')].indexOf(b);uiPut({[k]:b.dataset.s});render();const xs=document.querySelectorAll('.att .x'),nx=xs[Math.min(at,xs.length-1)];if(nx)nx.focus({preventScroll:true});toast('ההתראה נסגרה','ביטול',()=>{uiPut({[k]:null});if(S.view==='list')render()});break}
+    case 'attback':uiPut(Object.fromEntries(closedKeys().map(k=>[k,null])));b.closest('.actions').remove();toast('ההתראות חזרו לדף האירועים');break;
+    case 'dayson':uiPut({days_on:b.checked?'1':'0'});toast(b.checked?'מספר הימים יוצג':'מספר הימים מוסתר');break;
     case 'attall':S.attAll=true;render();break;
     case 'newsall':S.newsAll=true;render();break;
     case 'tour':goTour();break;
@@ -1967,7 +1987,7 @@ app.addEventListener('click',async e=>{
     case 'nudge':ls.set('hush_'+b.dataset.k+'_'+b.dataset.id,Date.now());setTimeout(()=>{if(S.view==='list'||S.view==='reviews'){render();toast('אם זה עדיין יחכה, נזכיר שוב בעוד יומיים')}},600);break;
     case 'homeview':S.view='home';nav(true);render();scrollTo(0,0);break;
     case 'safeok':ls.set('safe_ok','1');if(!b.dataset.stay)render();else if(SBX){e.preventDefault();toast('בניהול אמיתי הקישור האישי היה נשלח אליך')}break;
-    case 'logout':if(confirm('לצאת מהחשבון '+((S.dj&&S.dj.brand_name)||'')+' במכשיר הזה? '+(acct().google?'אפשר לחזור עם Google או עם קישור הניהול.':'כדי לחזור צריך את קישור הניהול. ודאו שהוא שמור אצלכם.'))){if(SBX){location.href=location.origin+BASE+'?l';break}if(ls.keys('pend_a_').length&&!confirm('יש שינויים שעוד לא נשמרו בשרת והם יימחקו. לצאת בכל זאת?'))break;['djkey','dj_cache'].concat(ls.keys('pend_a_'),ls.keys('ctd_'),ls.keys('played_')).forEach(ls.del);location.href=location.origin+BASE+'?l'}break;
+    case 'logout':if(confirm('לצאת מהחשבון '+((S.dj&&S.dj.brand_name)||'')+' במכשיר הזה? '+(acct().google?'אפשר לחזור עם Google או עם קישור הניהול.':'כדי לחזור צריך את קישור הניהול. ודאו שהוא שמור אצלכם.'))){if(SBX){location.href=location.origin+BASE+'?l';break}if(ls.keys('pend_a_').length&&!confirm('יש שינויים שעוד לא נשמרו בשרת והם יימחקו. לצאת בכל זאת?'))break;['djkey','dj_cache','days_on','ui_pend','ui_sync'].concat(ls.keys('off_'),ls.keys('pend_a_'),ls.keys('ctd_'),ls.keys('played_')).forEach(ls.del);location.href=location.origin+BASE+'?l'}break;
     case 'gologin':{const l=$('#login');if(l&&b.tagName==='BUTTON')l.scrollIntoView({block:'start'});setTimeout(()=>{const i=$('#l_key');i&&i.focus({preventScroll:true})},60);break}
     case 'played':{
       const p=played(ev),k=b.dataset.s,on=!p.has(k);if(on)p.add(k);else p.delete(k);ls.set('played_'+ev.id,JSON.stringify([...p]));

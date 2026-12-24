@@ -77,7 +77,8 @@ Supabase project ref `vtuyhvbgcwlzwtjlnydb` (free plan).
 - Lead form with date check on the public profile, quote and deposit in the contract link, freezing event details with the signature.
 - Custom domain.
 
-## Update 2026-12-24 (v36)
+## Update 2026-12-24 (v37)
 
-- Every alert at the top of the events page has a close button. A closed alert is remembered on the device as `off_<kind>_<event id>` with what it was about (date, contract sent time, review time), so a new date or a new contract brings it back. Settings has a button that restores closed alerts.
-- The "in X days" wording is off by default (`days_on` on the device, switch in settings). Always print it through `soon(n)`, not `inDays(n)`, on DJ screens. Today and tomorrow always show.
+- Every alert at the top of the events page has a close button. A closed alert is remembered as `off_<kind>_<event id>` with what it was about (date, contract sent time, review time), so a new date or a new contract brings it back. Settings has a button that restores closed alerts.
+- The "in X days" wording is off by default (`days_on`, switch in settings). Always print it through `soon(n)`, not `inDays(n)`, on DJ screens. Today and tomorrow always show.
+- Both live in `djs.ui` (jsonb) and follow the account between devices. `dj_get` returns `ui`, and `dj_ui_set(p_key, p_set)` merges choices (null removes one, unknown names and other DJs' events are ignored). In the app change them only through `uiPut()`: it saves on the device first and sends to the account when there is a connection.

@@ -1,4 +1,4 @@
-const C='djb-v36';
+const C='djb-v37';
 const root=new URL('./',self.location).pathname;
 /* only the app page itself is kept for offline use. Other pages (privacy, entry pages) must never replace it */
 const isApp=u=>u.pathname===root||u.pathname===root+'index.html';
