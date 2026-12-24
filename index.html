@@ -795,7 +795,7 @@ async function boot(){
       app.innerHTML=e.message==='not found'?'<div class="wrap"><div class="hero"><h1>הקישור לא נמצא</h1><p>ייתכן שהקישור הועתק חלקית. בקשו מה-DJ לשלוח אותו שוב.</p></div></div>':'<div class="wrap"><div class="hero"><h1>לא הצלחנו לטעון כרגע</h1><p>הקישור תקין, אבל החיבור לשרת לא הצליח. בדקו את האינטרנט ונסו שוב בעוד רגע.</p><div class="lcta"><button class="btn accent" onclick="location.reload()">לנסות שוב</button></div></div></div>';return}
     render();return;
   }
-  if(/access_token=|error=/.test(location.hash+location.search)&&await fromGoogle()) return;
+  if(/[#&](id_token|error)=/.test(location.hash)&&await fromGoogle()) return;
   const h=/[#&]k=([A-Za-z0-9]{20,64})/.exec(location.hash);
   if(h){ls.set('djkey',h[1]);history.replaceState(null,'',BASE)}
   S.key=ls.get('djkey');
@@ -1159,19 +1159,26 @@ async function openAccount(key){
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 /* ---------- Google: only another way to the same private link. The button shows when the project has it switched on ---------- */
 const INAPP=/Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(navigator.userAgent); // Google refuses to sign in inside other apps
+const GCID=''; // the public OAuth client id. Empty means no Google button anywhere
 async function googleOn(){
-  if(SBX||INAPP) return false;if(S.gOn!=null) return S.gOn;
+  if(!GCID||SBX||INAPP) return false;if(S.gOn!=null) return S.gOn;
   try{const r=await fetch(SUPA+'/auth/v1/settings',{headers:{apikey:KEY}});S.gOn=r.ok&&!!((await r.json()).external||{}).google}catch(_){return false}
   return S.gOn;
 }
 const gBtn=(k,t)=>'<button type="button" class="gbtn" data-act="google" data-k="'+k+'"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>'+t+'</button>';
 async function googleSlots(){if(!document.querySelector('[data-g]')||!await googleOn())return;document.querySelectorAll('[data-g]').forEach(e=>{if(!e.firstChild)e.innerHTML=e.dataset.g==='link'?gBtn('link','חיבור ל-Google'):gBtn('in','כניסה עם Google')+'<div class="orr">או</div>'})}
-function goGoogle(k){const n=newKey();try{sessionStorage.setItem('gflow',JSON.stringify({k,n,at:Date.now()}))}catch(_){toast('הדפדפן חוסם שמירה, ולכן הכניסה עם Google לא תעבוד כאן');return}location.href=SUPA+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+BASE+'?g='+n)}
+async function goGoogle(k){ // no secret is involved: Google signs an id_token for this page only, and Supabase Auth checks it
+  const n=newKey(),r=newKey();try{sessionStorage.setItem('gflow',JSON.stringify({k,n,r,at:Date.now()}))}catch(_){toast('הדפדפן חוסם שמירה, ולכן הכניסה עם Google לא תעבוד כאן');return}
+  const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(r)),hash=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('');
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GCID,redirect_uri:location.origin+BASE,response_type:'id_token',scope:'openid email profile',nonce:hash,state:n,prompt:'select_account'});
+}
 async function fromGoogle(){ // back from Google. Only counts when this browser asked for it a moment ago
-  const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),t=h.get('access_token'),bad=h.get('error')||q.get('error');if(!t&&!bad) return false;
-  history.replaceState(null,'',BASE);let f=null;try{f=JSON.parse(sessionStorage.getItem('gflow')||'null');sessionStorage.removeItem('gflow')}catch(_){}
-  if(!f||!f.n||f.n!==q.get('g')||Date.now()-f.at>15*6e4) return false;
+  const h=new URLSearchParams(location.hash.slice(1)),idt=h.get('id_token'),bad=h.get('error');if(!idt&&!bad) return false;
+  history.replaceState(null,'',BASE);let f=null,t=null;try{f=JSON.parse(sessionStorage.getItem('gflow')||'null');sessionStorage.removeItem('gflow')}catch(_){}
+  if(!f||!f.n||f.n!==h.get('state')||Date.now()-f.at>15*6e4) return false;
   if(bad){S.later='הכניסה עם Google לא הושלמה';return false}
+  try{const r=await fetch(SUPA+'/auth/v1/token?grant_type=id_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({provider:'google',id_token:idt,nonce:f.r})});t=r.ok?(await r.json()).access_token:null}catch(_){}
+  if(!t){S.later='הכניסה עם Google נכשלה. נסו שוב';return false}
   if(f.k==='link'&&ls.get('djkey')){try{await rpc('dj_link_google',{p_key:ls.get('djkey')},t);S.later='מחובר ל-Google. אפשר להיכנס איתו מכל מכשיר'}catch(e){S.later={google_taken:'חשבון ה-Google הזה כבר מחובר לחשבון אחר',other_google:'כבר מחובר כאן Google אחר. קודם מנתקים אותו'}[e.message]||'החיבור ל-Google נכשל. נסו שוב'}return false}
   const had=ls.get('djkey');
   try{const r=await rpc('dj_session',{},t);if(had&&had!==r.key&&!confirm('במכשיר הזה פתוח חשבון אחר. לעבור לחשבון של ה-Google הזה?')) return false;await openAccount(r.key);return true}
@@ -1812,7 +1819,7 @@ app.addEventListener('focusout',e=>{
 });
 app.addEventListener('submit',e=>{if(e.target.id==='loginf'){e.preventDefault();login($('#l_key').value)}});
 const unsavedForm=()=>[...app.querySelectorAll('#ct_tpl,#s_brand,#s_phone,#s_accent,#p_tag,#p_area,#p_ig,#r_text,#ct_name,#j_name,#j_phone,#j_brand,#n_names,#n_phone')].some(x=>x.value.toLowerCase()!==x.defaultValue.toLowerCase())||!!S.pendingLogo;
-const APP_VER=31;
+const APP_VER=32;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
