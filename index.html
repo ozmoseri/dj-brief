@@ -269,6 +269,7 @@ input[dir=auto]:placeholder-shown,textarea[dir=auto]:placeholder-shown{direction
 .att .cnt{background:var(--ink);color:#fff;border-radius:999px;font-size:14px;min-width:26px;height:26px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center}
 .att.calm{border-color:var(--line);display:flex;flex-direction:column;padding:14px 16px}.att.calm strong{color:#0B6B4A}.att.calm span{color:var(--muted);font-size:15px}
 .ai{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.ai .at{flex:1;min-width:0;border:0;background:none;padding:4px 0;text-align:start;min-height:44px}.ai .at strong{display:block;font-size:17px}.ai .at>span{display:block;color:var(--muted);font-size:15px;line-height:1.4}
+.ai .x{flex:none;width:44px;height:44px;margin-inline:-6px -12px;border:0;background:none;color:var(--muted);font-size:26px;line-height:1;border-radius:12px}@media (hover:hover){.ai .x:hover{background:var(--line);color:var(--ink)}}.toast button{border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;min-height:44px;margin:-12px 0;margin-inline:10px -10px;padding:0 10px}
 .ai.p0 .at>span{color:var(--bad);font-weight:500}.ai .btn{flex:none}
 .evrow .cue{font-size:16px;letter-spacing:1px}.evrow.old .d{color:var(--muted)}.empty.first{padding:10px 0 18px}
 .rsum{margin:0 0 20px}.rsum .pavg .cue{font-size:24px}.revbox.new{border-color:var(--ok)}.revbox .st{display:inline-block;margin-bottom:6px}.revbox .sw{margin:14px 0 6px}.revbox .s .cue{font-size:24px}
@@ -394,6 +395,7 @@ const todayISO=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMo
 const isISO=s=>/^20\d{2}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(new Date(s+'T12:00'));
 const daysTo=s=>isISO(s)?Math.round((new Date(s+'T12:00')-new Date(todayISO()+'T12:00'))/864e5):null;
 const inDays=n=>n===0?'היום':n===1?'מחר':n===2?'מחרתיים':n===-1?'אתמול':n===-2?'שלשום':n>0?'בעוד '+n+' ימים':'לפני '+(-n)+' ימים';
+const daysOn=()=>ls.get('days_on')==='1',soon=n=>n==null||(n>1&&!daysOn())?'':inDays(n); // the countdown to an event is a choice made in settings
 
 const TYPES=['חתונה','בר / בת מצווה','חינה','יום הולדת','אירוע חברה','אחר'];
 const GENRES=['מזרחית','ים תיכונית','פופ ישראלי','להיטים לועזיים','היפ הופ','האוס / טכנו','רגאטון','שנות ה-80 וה-90','שנות ה-2000','חסידי / דתי','רוק','טראנס','אפרו','סלואו'];
@@ -518,10 +520,11 @@ function brandHTML(b){
   if(b.logo) return '<div class="brand"><img src="'+esc(b.logo)+'" alt="'+esc(b.brand_name||'לוגו')+'"></div>';
   return '<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="wordmark" dir="'+(/[א-ת]/.test(b.brand_name||'')?'rtl':'auto')+'">'+esc(b.brand_name||'DJ')+'</span></div>';
 }
-function toast(t){
+function toast(t,lab,fn){
   document.querySelectorAll('.toast').forEach(e=>e.remove());
-  const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);
-  setTimeout(()=>e.remove(),2600);
+  const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;
+  if(fn){const u=document.createElement('button');u.textContent=lab;u.onclick=()=>{e.remove();fn()};e.appendChild(u)}
+  document.body.appendChild(e);setTimeout(()=>e.remove(),fn?6000:2600);
 }
 async function copy(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
@@ -1234,10 +1237,14 @@ function waText(kind,e){
   if(kind==='sign') return 'היי'+nm+', כאן '+br+'. מצורף הסכם ההזמנה לאירוע'+(d.date?' בתאריך '+fmtDate(d.date):'')+'. אפשר לקרוא ולחתום ישר מהטלפון:\n'+contractLink(e.contract_token);
   return 'היי'+nm+', כאן '+br+'. היה כיף גדול באירוע שלכם! אשמח אם תדרגו ותכתבו כמה מילים, זה לוקח חצי דקה:\n'+pubLink('r',e.token);
 }
+const closed=(k,id,sig)=>ls.get('off_'+k+'_'+id)===sig;
+const closedKeys=()=>{const ids=new Set((S.events||[]).map(e=>String(e.id)));return ls.keys('off_').filter(k=>ids.has(k.slice(k.indexOf('_',4)+1)))};
 function attention(){
-  const out=[],byDay={};
+  const out=[],byDay={};out.hid=0;
   S.events.forEach(e=>{
-    const d=e.data,n=daysTo(d.date),miss=missing(d),k=e.contract,add=(p,kind,txt,o)=>{if(!hushed(e.id,kind))out.push(Object.assign({p,kind,txt,e,n},o))};
+    const d=e.data,n=daysTo(d.date),miss=missing(d),k=e.contract,add=(p,kind,txt,o)=>{
+      const sig=String((kind==='rv'?e.review.at:kind==='ct'?k.signed.at:kind==='sub'?d.submitted_at:kind==='sign'?k.sent_at:d.date)||'1');
+      if(closed(kind,e.id,sig)) out.hid++;else if(!hushed(e.id,kind)) out.push(Object.assign({p,kind,txt,e,n,sig},o))};
     if(n!=null&&n>=0)(byDay[d.date]=byDay[d.date]||[]).push(e);
     if(e.review&&!ls.get('seen_rv_'+e.id)&&fresh(e.review.at,45)) add(1,'rv','ביקורת חדשה: <span class="cue">'+'★'.repeat(e.review.stars)+'</span>',{act:'reviews',btn:'לביקורת'});
     if(k&&k.signed&&!ls.get('seen_ct_'+e.id)&&fresh(k.signed.at,14)) add(1,'ct','החוזה נחתם ✓',{act:'open',btn:'לצפייה',step:5});
@@ -1245,18 +1252,19 @@ function attention(){
     if(d.submitted&&!ls.get('seen_sub_'+e.id)&&fresh(d.submitted_at,14)) add(2,'sub','הלקוח שלח את הפרטים'+(miss.length?'. חסר עוד: '+miss.join(', '):''),{act:'open',btn:'לצפייה',step:4});
     if(k&&!k.signed){const w=Math.floor((Date.now()-new Date(k.sent_at))/864e5);if(w>=1) add(n!=null&&n<=14?1:3,'sign','החוזה מחכה לחתימה '+(w===1?'מאתמול':'כבר '+w+' ימים'),{wa:'sign'})}
     if(!miss.length) return;
-    if(n!=null&&n<=3) add(0,'near',inDays(n)+', ועדיין חסר: '+miss.join(', ')+(e.is_locked?'. הטופס נעול ללקוח':''),e.is_locked?{act:'open',btn:'לאירוע',step:5}:{wa:'remind'});
+    if(n!=null&&n<=3) add(0,'near',(soon(n)||'האירוע ממש קרוב')+', ועדיין חסר: '+miss.join(', ')+(e.is_locked?'. הטופס נעול ללקוח':''),e.is_locked?{act:'open',btn:'לאירוע',step:5}:{wa:'remind'});
     else if(!e.client_seen_at){if(!e.created_at||Date.now()-new Date(e.created_at)>864e5) add(3,'open','הלקוח עוד לא פתח את הקישור',{wa:'link'})}
-    else if(!d.submitted&&!e.is_locked&&(n==null||n<=45)) add(4,'miss',(n!=null?inDays(n)+'. ':'')+'חסר: '+miss.join(', '),{wa:'remind'});
+    else if(!d.submitted&&!e.is_locked&&(n==null||n<=45)) add(4,'miss',(soon(n)?soon(n)+'. ':'')+'חסר: '+miss.join(', '),{wa:'remind'});
   });
-  Object.values(byDay).forEach(a=>{if(a.length>1&&!hushed(a[0].id,'dbl'))out.push({p:1,kind:'dbl',e:a[0],n:daysTo(a[0].data.date),txt:'שני אירועים באותו תאריך, <span class="ltr">'+fmtDate(a[0].data.date)+'</span>: '+a.map(x=>esc(x.data.names||'ללא שם')).join(', '),act:'open',btn:'לבדיקה',step:0})});
+  Object.values(byDay).forEach(a=>{if(a.length<2||hushed(a[0].id,'dbl'))return;const sig=a[0].data.date+' '+a.length;if(closed('dbl',a[0].id,sig)){out.hid++;return}out.push({p:1,kind:'dbl',sig,e:a[0],n:daysTo(a[0].data.date),txt:'שני אירועים באותו תאריך, <span class="ltr">'+fmtDate(a[0].data.date)+'</span>: '+a.map(x=>esc(x.data.names||'ללא שם')).join(', '),act:'open',btn:'לבדיקה',step:0})});
   return out.sort((a,b)=>a.p-b.p||(a.n==null?999:Math.abs(a.n))-(b.n==null?999:Math.abs(b.n)));
 }
 const isNews=i=>i.kind==='ct'||(i.kind==='rv'&&i.e.review.stars>=4)||(i.kind==='sub'&&!missing(i.e.data).length); // good news is not a chore, so it is listed and counted apart
 function attentionHTML(){
-  const all=attention();if(!all.length) return S.events.length?'<div class="att calm"><strong>הכל מסודר ✓</strong><span>אין כרגע אירוע שמחכה לך.</span></div>':'';
+  const all=attention();if(!all.length) return S.events.length&&!all.hid?'<div class="att calm"><strong>הכל מסודר ✓</strong><span>אין כרגע אירוע שמחכה לך.</span></div>':'';
   const item=i=>'<div class="ai p'+i.p+'"><button class="at" data-act="open" data-id="'+i.e.id+'" data-step="'+(i.step==null?(i.wa==='sign'||i.wa==='ask'?5:4):i.step)+'"><strong dir="auto">'+esc(i.e.data.names||'אירוע ללא שם')+'</strong><span>'+i.txt+(i.wa&&!SBX&&!waPhone(i.e.data.contact_phone)?'. <b class="np">אין טלפון של איש קשר</b>':'')+'</span></button>'+
-    (i.wa?'<a class="btn sm wa" target="_blank" rel="noopener" data-act="nudge" data-id="'+i.e.id+'" data-k="'+i.kind+'" href="'+esc(waLink(i.e.data.contact_phone,waText(i.wa,i.e)))+'">וואטסאפ</a>':'<button class="btn sm ghost" data-act="'+i.act+'" data-id="'+i.e.id+'"'+(i.step!=null?' data-step="'+i.step+'"':'')+'>'+i.btn+'</button>')+'</div>';
+    (i.wa?'<a class="btn sm wa" target="_blank" rel="noopener" data-act="nudge" data-id="'+i.e.id+'" data-k="'+i.kind+'" href="'+esc(waLink(i.e.data.contact_phone,waText(i.wa,i.e)))+'">וואטסאפ</a>':'<button class="btn sm ghost" data-act="'+i.act+'" data-id="'+i.e.id+'"'+(i.step!=null?' data-step="'+i.step+'"':'')+'>'+i.btn+'</button>')+
+    '<button class="x" data-act="attoff" data-id="'+i.e.id+'" data-k="'+i.kind+'" data-s="'+esc(i.sig)+'" aria-label="סגירת ההתראה: '+esc(i.e.data.names||'אירוע ללא שם')+'">×</button></div>';
   const a=all.filter(i=>!isNews(i)),nw=all.filter(isNews),show=S.attAll?a:a.slice(0,4);
   return (a.length?'<section class="att" aria-label="דורש תשומת לב"><h3>דורש תשומת לב <span class="cnt">'+a.length+'</span></h3>'+show.map(item).join('')+(a.length>show.length?'<button class="btn quiet" data-act="attall">להציג עוד '+(a.length-show.length)+'</button>':'')+'</section>':'')+
     (nw.length?'<section class="att news" aria-label="חדשות טובות"><h3>חדשות טובות <span class="cnt q">'+nw.length+'</span></h3>'+(S.newsAll?nw:nw.slice(0,3)).map(item).join('')+(nw.length>3&&!S.newsAll?'<button class="btn quiet" data-act="newsall">להציג עוד '+(nw.length-3)+'</button>':'')+'</section>':'');
@@ -1273,7 +1281,7 @@ function renderList(){
   const row=e=>{
     const d=e.data,st=status(e),dt=/^\d{4}-(\d{2})-(\d{2})$/.exec(d.date||''),n=daysTo(d.date),old=n!=null&&n<0;
     return '<button class="evrow'+(old?' old':'')+'" data-act="open" data-id="'+e.id+'"><span class="d">'+(dt?'<span class="ltr">'+dt[2]+'.'+dt[1]+'</span>':'?')+'<small>'+(old?esc(d.date.slice(0,4)):esc(d.start||''))+'</small></span>'+
-    '<span><span class="n" dir="auto">'+esc(d.names||'אירוע ללא שם')+'</span><span class="m">'+esc([n!=null&&n>=0?inDays(n):'',d.type,d.venue].filter(Boolean).join(', '))+'</span>'+
+    '<span><span class="n" dir="auto">'+esc(d.names||'אירוע ללא שם')+'</span><span class="m">'+esc([n!=null&&n>=0?soon(n):'',d.type,d.venue].filter(Boolean).join(', '))+'</span>'+
     (e.contract&&!old?'<span class="m ctm'+(e.contract.signed?' okt':' wait')+'">'+(e.contract.signed?'חוזה חתום ✓':'חוזה ממתין לחתימה')+'</span>':'')+
     (e.review?'<span class="m">'+starsHTML(e.review.stars)+'</span>':'')+(ls.get('pend_a_'+e.id)?'<span class="m wait">שמור במכשיר, ממתין לחיבור</span>':'')+'</span>'+
     (old?'<span class="st">'+(e.review?'דורג':'בלי ביקורת')+'</span>':'<span class="st '+st[0]+'">'+st[1]+'</span>')+'</button>';
@@ -1334,6 +1342,8 @@ function renderSettings(){
   '<div class="field"><label for="s_logo">לוגו</label>'+(d.logo?'<div style="margin-bottom:10px">'+brandHTML(d)+'</div>':'<div class="hint" style="margin:0 0 10px">בלי קובץ לוגו מוצג סימן שנבנה משם המותג:</div><div style="margin-bottom:10px">'+brandHTML(d)+'</div>')+
   '<input type="file" id="s_logo" accept="image/*">'+(d.logo?' <button class="btn quiet" data-act="rmlogo">הסרת הלוגו</button>':'')+'</div>'+
   '<div class="actions"><button class="btn accent" data-act="savesettings">שמירת הגדרות</button></div>'+
+  '<h2>דף האירועים</h2><p class="sub">מה מוצג לך ברשימה. נשמר במכשיר הזה.</p><label class="sw"><input type="checkbox" data-act="dayson"'+(daysOn()?' checked':'')+'><span>להציג כמה ימים נשארו עד האירוע</span></label>'+
+  (closedKeys().length?'<div class="actions"><button class="btn ghost" data-act="attback">להחזיר התראות שסגרתי ('+closedKeys().length+')</button></div>':'')+
   (d.slug?'<h2>הקישורים שלי</h2><div class="links"><div class="lk"><div><strong>הדף האישי שלי</strong><span>המותג, הביקורות וכפתור לבדיקת תאריך. את זה שמים בביו ושולחים למי שמתעניין.</span></div><div class="actions"><button class="btn sm accent" data-act="copyprofile">העתקה</button></div></div><div class="lk"><div><strong>קישור ללקוח</strong><span>נפרד לכל אירוע. נכנסים לאירוע ושולחים משם.</span></div></div></div>':'')+
   '<h2>הדף האישי שלי</h2><p class="sub">מה שמתעניינים רואים בדף הציבורי שלך, לצד הביקורות.</p>'+
   '<div class="field"><label for="p_tag">משפט אחד עליך</label><input type="text" id="p_tag" dir="auto" maxlength="120" value="'+esc(d.tagline||'')+'"><div class="hint">למשל: חתונות ובר מצוות, מזרחית ולהיטים.</div></div>'+
@@ -1397,7 +1407,7 @@ function renderEditor(){
     const n=daysTo(d.date);
     h+='<div class="top"><button class="btn quiet" data-act="back">חזרה לאירועים</button><span class="savestate" aria-live="polite"></span></div>'+
     (S.fresh===S.ev.id?'<div class="banner okb"><strong>האירוע מוכן. עכשיו שולחים ללקוח</strong><span>הוא ימלא את השאר לבד מהטלפון, והכל יופיע כאן.</span></div>':'')+
-    '<h2 dir="auto">'+esc(d.names||'אירוע חדש')+'</h2>'+(n!=null?'<p class="sub when">'+fmtDate(d.date)+', '+inDays(n)+'</p>':'')+
+    '<h2 dir="auto">'+esc(d.names||'אירוע חדש')+'</h2>'+(n!=null?'<p class="sub when">'+fmtDate(d.date)+(soon(n)?', '+soon(n):'')+'</p>':'')+
     '<div class="actions"><button class="btn sm accent" data-act="wa">שליחה ללקוח בוואטסאפ</button><button class="btn sm ghost" data-act="copylink">העתקת קישור ללקוח</button><button class="btn sm ghost" data-act="booth">מצב עמדה</button><button class="btn sm ghost" data-act="pdf">PDF</button></div>';
   }else{
     h+='<div class="top">'+(S.step===0?'<span></span>':brandHTML(S.brand))+'<span class="savestate" aria-live="polite"></span></div>';
@@ -1740,7 +1750,7 @@ function renderBooth(){
     $('#b_sync').textContent=(SBX?'עמדה לדוגמה':(S.offline?'אין חיבור, הכל ממשיך לעבוד. ':'')+'סונכרן לאחרונה '+clock(S.syncedAt||Date.now()));
     document.querySelectorAll('.booth .bt li').forEach((li,i)=>{li.className=(w.far?'':i===w.idx?'now':i<w.idx?'past':'')+(li.classList.contains('flash')?' flash':'');if(i===w.idx)li.setAttribute('aria-current','true');else li.removeAttribute('aria-current')});
     const left=w.next>=0?tlKey(rows[w.next].time,d.start)-w.m:0,inn=left>=60?'<bdi>'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'</bdi> שעות':left<=1?'דקה':left+' דקות';
-    $('#b_strip').innerHTML=!rows.length?'':w.far?(w.far>0?'תצוגה מקדימה. האירוע '+inDays(w.far)+'.':'האירוע היה '+inDays(w.far)+'.'):(w.idx>=0?'<span class="nw">עכשיו: '+t(w.idx)+'</span>':'<span>עוד לא התחלנו</span>')+(w.next>=0?'<span class="nx'+(left<=5?' soon':'')+'">הבא בעוד <b>'+inn+'</b>: '+t(w.next)+'</span>':'<span>זה הסעיף האחרון</span>');
+    $('#b_strip').innerHTML=!rows.length?'':w.far?(w.far>0?'תצוגה מקדימה.'+(soon(w.far)?' האירוע '+soon(w.far)+'.':''):'האירוע היה '+inDays(w.far)+'.'):(w.idx>=0?'<span class="nw">עכשיו: '+t(w.idx)+'</span>':'<span>עוד לא התחלנו</span>')+(w.next>=0?'<span class="nx'+(left<=5?' soon':'')+'">הבא בעוד <b>'+inn+'</b>: '+t(w.next)+'</span>':'<span>זה הסעיף האחרון</span>');
     if(w.idx>=0&&w.next>=0){const a=tlKey(rows[w.idx].time,d.start),z=tlKey(rows[w.next].time,d.start),sec=n.getSeconds()/60;const li=document.querySelectorAll('.booth .bt li')[w.idx];li.style.setProperty('--p',clamp((w.m+sec-a)/(z-a)*100,0,100).toFixed(1)+'%')}
     const bw=$('#b_wave .wn'),s0=mins(d.start);if($('#b_wave')&&!w.far&&s0!=null){let en=mins(d.end);if(en==null)en=s0+300;if(en<=s0)en+=1440;const at=clamp((w.m-s0)/(en-s0),0,1),key=at.toFixed(2);if($('#b_wave').dataset.at!==key){$('#b_wave').dataset.at=key;$('#b_wave').innerHTML=waveRO(d.energy,at)}}
     if(last!==null&&last!==w.idx&&w.idx>=0){const li=document.querySelectorAll('.booth .bt li')[w.idx],r=li.getBoundingClientRect();li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),2100);if(r.top<0||r.bottom>innerHeight)li.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -1822,7 +1832,7 @@ app.addEventListener('focusout',e=>{
 });
 app.addEventListener('submit',e=>{if(e.target.id==='loginf'){e.preventDefault();login($('#l_key').value)}});
 const unsavedForm=()=>[...app.querySelectorAll('#ct_tpl,#s_brand,#s_phone,#s_accent,#p_tag,#p_area,#p_ig,#r_text,#ct_name,#j_name,#j_phone,#j_brand,#n_names,#n_phone')].some(x=>x.value.toLowerCase()!==x.defaultValue.toLowerCase())||!!S.pendingLogo;
-const APP_VER=35;
+const APP_VER=36;
 async function checkVer(){
   try{
     const t=await fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()),m=/djb-v(\d+)/.exec(t);
@@ -1940,6 +1950,9 @@ app.addEventListener('click',async e=>{
       pull();break}
     case 'back':if(S.view==='event'||S.view==='booth')await leaveEvent();S.view='list';S.pendingLogo=false;nav(true);render();scrollTo(0,0);try{await loadAdmin();if(S.view==='list')render()}catch(_){ }break;
     case 'reviews':if(S.ev)await leaveEvent();S.view='reviews';nav(true);render();scrollTo(0,0);break;
+    case 'attoff':{const k='off_'+b.dataset.k+'_'+b.dataset.id,at=[...document.querySelectorAll('.att .x')].indexOf(b);ls.set(k,b.dataset.s);render();const xs=document.querySelectorAll('.att .x'),nx=xs[Math.min(at,xs.length-1)];if(nx)nx.focus({preventScroll:true});toast('ההתראה נסגרה','ביטול',()=>{ls.del(k);if(S.view==='list')render()});break}
+    case 'attback':closedKeys().forEach(ls.del);b.closest('.actions').remove();toast('ההתראות חזרו לדף האירועים');break;
+    case 'dayson':ls.set('days_on',b.checked?'1':'0');toast(b.checked?'מספר הימים יוצג':'מספר הימים מוסתר');break;
     case 'attall':S.attAll=true;render();break;
     case 'newsall':S.newsAll=true;render();break;
     case 'tour':goTour();break;

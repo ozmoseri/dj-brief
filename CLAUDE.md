@@ -76,3 +76,8 @@ Supabase project ref `vtuyhvbgcwlzwtjlnydb` (free plan).
 - Billing. Today the owner marks an account as paid by hand.
 - Lead form with date check on the public profile, quote and deposit in the contract link, freezing event details with the signature.
 - Custom domain.
+
+## Update 2026-12-24 (v36)
+
+- Every alert at the top of the events page has a close button. A closed alert is remembered on the device as `off_<kind>_<event id>` with what it was about (date, contract sent time, review time), so a new date or a new contract brings it back. Settings has a button that restores closed alerts.
+- The "in X days" wording is off by default (`days_on` on the device, switch in settings). Always print it through `soon(n)`, not `inDays(n)`, on DJ screens. Today and tomorrow always show.
